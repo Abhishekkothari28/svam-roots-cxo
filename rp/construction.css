@@ -1,0 +1,100 @@
+/* Construction updates (5 Dec 2026): shared by every Roots landing page. Goes with rp/construction.js.
+   Wide box (700px and up): player left, list of 3 on the right that scrolls. Narrow box (phone): player on top, list of 3 below.
+   Size on a computer: the video height is about --cu-vh (default: the screen height minus 330px); a page can set --cu-vh on .cu.
+   Works on light sections and on .rp-dark sections. Uses the page's tokens when present, with fallbacks. */
+.cu { --cu-ink: var(--ink, #3d332e); --cu-iv: var(--ivory, #f3efe4); --cu-co: var(--coral, #e87767); --cu-vh: calc(100svh - 330px);
+  container-type: inline-size; width: 100%; max-width: calc(var(--cu-vh) * 16 / 9 + 404px); margin-inline: auto; color: inherit; text-align: left; }
+.cu * { box-sizing: border-box; }
+.cu-stage, .cu-side { min-width: 0; }
+.cu-screen { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 14px 14px 0 0; background: #111; }
+/* the player is 64px taller than the frame at the top and bottom: YouTube's title bar and logo sit in the hidden letterbox */
+.cu-yt { position: absolute; left: 0; right: 0; top: -64px; bottom: -64px; }
+.cu-yt > div, .cu-yt iframe { position: absolute; inset: 0; width: 100% !important; height: 100% !important; border: 0; }
+.cu-yt iframe { pointer-events: none; }
+.cu-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .3s ease; pointer-events: none; }
+.cu.is-idle .cu-poster { opacity: 1; }
+.cu-hit { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cu-hit:focus-visible { outline: 2px solid var(--cu-co); outline-offset: -4px; }
+.cu-big { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: rgba(243, 239, 228, .92); color: var(--cu-ink); box-shadow: 0 8px 30px rgba(0, 0, 0, .25); transition: transform .25s ease, opacity .25s ease; }
+.cu-big svg { width: 30px; height: 30px; margin-left: 4px; }
+.cu-hit:hover .cu-big { transform: scale(1.06); }
+.cu.is-playing .cu-big { opacity: 0; transform: scale(.9); }
+.cu.is-paused .cu-screen::after { content: ""; position: absolute; inset: 0; z-index: 1; background: rgba(20, 16, 14, .28); pointer-events: none; }
+.cu-load { position: absolute; z-index: 3; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .35); border-top-color: #fff; opacity: 0; pointer-events: none; animation: cu-spin .9s linear infinite; }
+.cu.is-buffering .cu-load { opacity: 1; }
+@keyframes cu-spin { to { transform: rotate(360deg); } }
+
+.cu-bar { display: flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 0 0 14px 14px; background: var(--cu-ink); color: var(--cu-iv); }
+.cu-b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; cursor: pointer; transition: background .2s ease, opacity .2s ease; }
+.cu-b svg { width: 22px; height: 22px; }
+.cu-b.cu-sm { width: 28px; height: 28px; }
+.cu-b.cu-sm svg { width: 16px; height: 16px; }
+.cu-b:hover { background: rgba(255, 255, 255, .12); }
+.cu-b:focus-visible { outline: 2px solid var(--cu-co); outline-offset: 1px; }
+.cu-b:disabled { opacity: .35; cursor: default; background: transparent; }
+.cu-pp { width: 42px; height: 42px; background: var(--cu-co); color: #fff; }
+.cu-pp:hover { background: #d9665a; }
+.cu-time { flex: none; min-width: 38px; font: 500 13px/1 var(--f-disp, inherit); font-variant-numeric: tabular-nums; text-align: center; opacity: .9; }
+.cu-seek { flex: 1 1 auto; min-width: 60px; height: 22px; margin: 0 4px; background: transparent; cursor: pointer; -webkit-appearance: none; appearance: none; --p: 0%; }
+.cu-seek::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--cu-co) var(--p), rgba(255, 255, 255, .25) var(--p)); }
+.cu-seek::-moz-range-track { height: 4px; border-radius: 4px; background: linear-gradient(90deg, var(--cu-co) var(--p), rgba(255, 255, 255, .25) var(--p)); }
+.cu-seek::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border: 0; border-radius: 50%; background: #fff; }
+.cu-seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+.cu-seek:focus-visible { outline: 2px solid var(--cu-co); outline-offset: 2px; border-radius: 4px; }
+.cu-vol { flex: none; position: relative; width: 44px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .25); overflow: hidden; }
+.cu-vol i { position: absolute; left: 0; top: 0; bottom: 0; width: 80%; background: var(--cu-iv); transition: width .2s ease; }
+.cu-now { margin: 10px 2px 0; font: 400 16px/1.3 var(--f-disp, inherit); }
+.cu-now b { font-weight: 500; }
+.cu-now-s { opacity: .7; }
+
+.cu-side { display: flex; flex-direction: column; }
+.cu-count { margin: 0 0 10px; opacity: .75; }
+.cu-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; overscroll-behavior: auto; scrollbar-width: thin; scroll-snap-type: y proximity; }
+.cu-list > li { flex: none; scroll-snap-align: start; }
+.cu-it { display: grid; grid-template-columns: clamp(100px, 52%, 220px) minmax(0, 1fr); overflow: hidden; align-items: center; gap: 14px; width: 100%; height: 100%; margin: 0; padding: 8px; border: 1px solid transparent; border-radius: 14px; background: rgba(255, 255, 255, .55); color: inherit; text-align: left; cursor: pointer; transition: background .2s ease, border-color .2s ease; }
+.cu-it:hover { background: rgba(255, 255, 255, .85); }
+.cu-it[aria-current] { border-color: var(--cu-co); background: #fff; }
+.cu-it:focus-visible { outline: 2px solid var(--cu-co); outline-offset: 2px; }
+.cu-th { position: relative; display: block; width: 100%; max-height: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 9px; background: #222; }
+.cu-th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cu-len { position: absolute; right: 5px; bottom: 5px; padding: 2px 5px; border-radius: 4px; background: rgba(0, 0, 0, .72); color: #fff; font: 500 11px/1 var(--f-disp, inherit); }
+.cu-it[aria-current] .cu-th::after { content: "Playing"; position: absolute; left: 5px; top: 5px; padding: 3px 6px; border-radius: 4px; background: var(--cu-co); color: #fff; font: 600 10px/1 var(--f-small, inherit); letter-spacing: .12em; text-transform: uppercase; }
+.cu-tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cu-tx b { font: 500 17px/1.2 var(--f-disp, inherit); }
+.cu-tx small { font: 400 14px/1.2 var(--f-disp, inherit); opacity: .7; }
+.cu.is-empty .cu-stage { display: none; }
+
+/* dark sections */
+.rp-dark .cu-it { background: rgba(255, 255, 255, .07); }
+.rp-dark .cu-it:hover { background: rgba(255, 255, 255, .13); }
+.rp-dark .cu-it[aria-current] { background: rgba(255, 255, 255, .16); }
+
+/* wide box: player and list side by side, list as tall as the player, 3 videos showing */
+@container (min-width: 700px) {
+  .cu-in { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 30%, 380px); gap: 24px; align-items: stretch; }
+  .cu-in .cu-list { flex: 1 1 0; min-height: 0; }
+  .cu-in .cu-list > li { height: calc((100% - 20px) / 3); }
+}
+/* narrow box (phone): list below the player, 3 videos showing, the rest scroll */
+@container (max-width: 699.98px) {
+  .cu-side { margin-top: 14px; }
+  .cu-list { max-height: calc(3 * 72px + 2 * 8px); gap: 8px; }
+  .cu-list > li { height: 72px; }
+  .cu-it { gap: 12px; padding: 6px; border-radius: 12px; }
+  .cu-tx b { font-size: 16px; }
+  .cu-tx small { font-size: 13px; }
+  .cu-bar { flex-wrap: wrap; justify-content: center; gap: 2px; padding: 4px 8px 8px; }
+  .cu-time { order: -1; min-width: 32px; font-size: 12px; }
+  .cu-seek { order: -2; flex: 1 1 calc(100% - 90px); margin: 0 6px; }
+  .cu-bar > .cu-time:first-of-type { order: -3; }
+  /* 48px taps for 40+ buyers: one row of prev, back 10, play, forward 10, next, mute. Volume down/up are hidden here:
+     phones have their own volume buttons, and iPhone Safari ignores volume set by a page. */
+  .cu-b, .cu-pp { width: 48px; height: 48px; }
+  .cu-b svg { width: 22px; height: 22px; }
+  .cu-pp svg { width: 24px; height: 24px; }
+  .cu-b.cu-sm, .cu-vol { display: none; }
+  .cu-b[data-a="mute"] { margin-left: 6px; }
+  .cu-big { width: 60px; height: 60px; }
+  .cu-now { font-size: 15px; margin-top: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { .cu *, .cu *::before, .cu *::after { transition: none !important; animation: none !important; } }

@@ -1,0 +1,1543 @@
+/* The Roots senior leaders page, v6 (2 Dec 2026). Design system: _brief/09-design-system-from-main-site.md and _brief/09-tokens.css
+   (the tokens, fonts, type roles, single edge, buttons, fields, motion of svamrealty.com). Copy and content decisions: build-v6.mjs.
+   Rules kept here:
+   - colours, sizes, radii and easings come only from the tokens below; no one-off greys, no shadows
+   - every text element uses one role class (.r-h1 page title, .r-h2 section heading, .r-h3 item title, .r-st statement,
+     .r-body, .r-sm small, .r-kick kicker, .r-lab label/button/chip, .r-num number, .r-acc script accent)
+   - one edge: the logo's left edge (--edge) is the left edge of every section's content; the mirrored right edge closes it (.rp-wrap)
+   - each screen ([data-screen]) is one viewport: the header sits at the same height on every screen, the body is centred below it
+   - motion: transform, opacity and clip-path only; things rise from below and pictures open from a centred window (GSAP in rp/rp.js);
+     with reduced motion everything simply shows */
+
+@font-face { font-family: "Ysabeau"; src: url("/fonts/ysabeau.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Ysabeau"; src: url("/fonts/ysabeau-300-i.woff2") format("woff2"); font-weight: 300; font-style: italic; font-display: swap; }
+@font-face { font-family: "Peignot"; src: url("/fonts/peignot.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Peignot"; src: url("/fonts/peignot-demi.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Voluta Script Pro"; src: url("/fonts/voluta-script-pro.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+/* ================= tokens (09-tokens.css, unchanged except where marked v6) ================= */
+:root {
+  --ink: #61544c; --ivory: #edecde; --aqua: #6fcacf; --coral: #e87767; --slate: #3e4751;
+  --blush: #eedcd3; --mist: #bcc7ce; --sage: #c3c9b9; --green: #ced7b0; --cream: #f0e8c8; --field: #ffffff; --error: #a8402f;
+  --ink-line: rgba(97, 84, 76, .35); --ink-soft: rgba(97, 84, 76, .72);
+  --ivory-line: rgba(237, 236, 222, .45); --ivory-soft: rgba(237, 236, 222, .8);
+  --scrim: rgba(12, 9, 7, .35);
+  --trust-bg: color-mix(in srgb, var(--green) 60%, var(--ivory));
+
+  --f-disp: "Ysabeau", "Segoe UI", system-ui, sans-serif;
+  --f-small: "Peignot", "Ysabeau", sans-serif;
+  --f-script: "Voluta Script Pro", "Pinyon Script", cursive;
+
+  --u: min(.06944vw, .137svh);
+  --t-dis: max(46px, calc(96 * var(--u)));
+  --t-h1: max(34px, calc(64 * var(--u)));
+  --t-h2: max(26px, calc(44 * var(--u)));
+  --t-h3: max(19px, calc(28 * var(--u)));
+  --t-st: var(--t-h3);                       /* v6: one subheading size (Abhi). Main has 30 vs 28; the statement now shares the item-title size */
+  --t-body: max(16px, calc(20 * var(--u)));
+  --t-sm: max(14px, calc(18 * var(--u)));
+  --t-lab: max(12px, calc(16 * var(--u)));
+  --t-kick: max(12px, calc(17 * var(--u)));
+  --t-acc: max(32px, calc(56 * var(--u)));
+  --t-byl: 10px;                             /* "by SRKP Group" under the logo (09: 10px, phone 9px) */
+  --t-chip: 12px;                            /* "Artist's impression" chip on photos (09: 12px, phone 11px) */
+
+  --lh-h: 1.1; --lh-h3: 1.2; --lh-st: 1.35; --lh-body: 1.6; --lh-sm: 1.5;
+  --ls-h: .1em; --ls-h3: .12em; --ls-kick: .3em; --ls-lab: .2em; --ls-btn: .16em; --ls-body: .005em;
+
+  --edge: max(20px, 2.2222vw);
+  --frame: calc(100vw - 2 * var(--edge));
+  --measure: min(var(--frame), max(560px, 51.111vw));
+  --read: min(var(--measure), 38em);
+
+  --logo: clamp(56px, 5.972vw, 110px);
+  --logo-top: max(12px, 1.111vw);
+
+  --pad-top: clamp(48px, 6.4svh, 90px);
+  --pad-bot: clamp(16px, 3svh, 38px);
+  --g-kick: clamp(10px, 1.8svh, 19px);
+  --g-h2: clamp(6px, 1.6svh, 18px);
+  --g-intro: clamp(13px, 2.6svh, 29px);
+  --g-item: clamp(16px, 2.4svh, 28px);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+
+  --r-photo: 6px; --r-field: 3px; --r-pill: 999px; --r-window: 28px;
+  --bd: 1.5px solid var(--ink-line);
+  --shadow: none;
+  --focus: 2px solid var(--coral);
+
+  --ez: cubic-bezier(.22, .8, .2, 1);
+  --ez-img: cubic-bezier(.2, .7, .2, 1);
+  --ez-zoom: cubic-bezier(.5, 1, .89, 1);
+  --d-fast: .35s; --d-ui: .6s; --d-rise: .9s; --d-line: 1.2s; --d-pic: 1.2s; --d-zoom: 6.5s;
+
+  /* v6 page chrome: the room kept at the foot of a screen for the booking button, and the button height */
+  --bot: calc(var(--btn-h) + 40px);
+  --btn-h: max(52px, calc(56 * var(--u)));
+  --gap: max(24px, 3.2vw);                   /* gap between two columns, and between cards (09: two-column gap) */
+  --soft: var(--ink-soft);
+  --line: var(--ink-line);
+}
+@media (max-width: 900px) {
+  :root {
+    --edge: 20px;
+    --t-dis: 52px; --t-h1: 38px; --t-h2: clamp(27px, min(8.2vw, 4.6svh), 38px); --t-h3: 22px;
+    --t-st: var(--t-h3); --t-body: 18px; --t-sm: 16px; --t-lab: 13px; --t-kick: 13px; --t-acc: 38px; --t-byl: 9px; --t-chip: 11px;
+    --ls-h: .06em; --ls-h3: .07em; --ls-kick: .14em; --ls-lab: .14em; --ls-btn: .14em;
+    --lh-h: 1.12; --lh-body: 1.5;
+    --measure: var(--frame); --read: var(--frame);
+    --logo: 46px; --logo-top: calc(env(safe-area-inset-top, 0px) + 10px);
+    --pad-top: calc(env(safe-area-inset-top, 0px) + 72px);
+    --pad-bot: 32px;
+    --r-photo: 12px; --r-window: 18px;
+    --btn-h: 52px; --bot: calc(84px + env(safe-area-inset-bottom, 0px)); --gap: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --d-rise: .01s; --d-line: .01s; --d-pic: .01s; --d-zoom: 0s; }
+}
+
+/* ================= base ================= */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--ivory); }
+html.rp-locked { overflow: hidden; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+body { margin: 0; background: var(--ivory); color: var(--ink); font: 400 var(--t-body)/var(--lh-body) var(--f-disp); letter-spacing: var(--ls-body);
+  -webkit-font-smoothing: antialiased; overflow-x: clip; -webkit-tap-highlight-color: transparent; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
+button { cursor: pointer; }
+h1, h2, h3, .r-st { text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.rp-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; padding: 0; margin: -1px; }
+.rp-hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.rp-nw { white-space: nowrap; }
+
+/* ================= type roles (09 section 2). Colour comes from the section: ink on light, ivory on dark ================= */
+.r-h1 { font: 100 var(--t-h1)/1.08 var(--f-disp); letter-spacing: var(--ls-h); text-transform: uppercase; }
+.r-h2 { font: 200 var(--t-h2)/var(--lh-h) var(--f-disp); letter-spacing: var(--ls-h); text-transform: uppercase; }
+.r-h1 em, .r-h2 em { font-style: italic; font-weight: 300; letter-spacing: .01em; text-transform: none; }
+.r-h3 { font: 200 var(--t-h3)/var(--lh-h3) var(--f-disp); letter-spacing: var(--ls-h3); text-transform: uppercase; }
+.r-st { font: 300 var(--t-st)/var(--lh-st) var(--f-disp); letter-spacing: 0; }
+.r-body { font: 400 var(--t-body)/var(--lh-body) var(--f-disp); letter-spacing: var(--ls-body); }
+.r-sm { font: 400 var(--t-sm)/var(--lh-sm) var(--f-disp); letter-spacing: 0; color: var(--soft); }
+.r-kick { display: inline-flex; align-items: center; justify-content: center; gap: 1rem; font: 400 var(--t-kick)/1 var(--f-small); letter-spacing: var(--ls-kick); text-transform: uppercase; }
+.r-kick i { display: block; flex: none; width: 6px; height: 6px; border-radius: 50%; }
+.r-kick i.a { background: var(--aqua); } .r-kick i.c { background: var(--coral); }
+.r-kick span { margin-right: calc(-1 * var(--ls-kick)); }
+.r-lab { font: 600 var(--t-lab)/1.3 var(--f-small); letter-spacing: var(--ls-lab); text-transform: uppercase; }
+.r-num { font: 100 var(--t-dis)/1 var(--f-disp); letter-spacing: .02em; font-variant-numeric: lining-nums; }
+.r-acc { font: 400 var(--t-acc)/1.05 var(--f-script); letter-spacing: 0; text-transform: lowercase; }
+
+/* ================= fixed chrome: logo, test tag, skip link ================= */
+.rp-skiplink { position: fixed; z-index: 500; left: var(--edge); top: -80px; padding: 12px 16px; border-radius: var(--r-field); background: var(--ink); color: var(--ivory); }
+.rp-skiplink:focus { top: 12px; }
+/* the corner logo: left edge = --edge, the page's one edge. "by SRKP Group" under it, in the inherited colour (main, 27 Oct) */
+.rp-logo { position: fixed; z-index: 350; left: var(--edge); top: var(--logo-top); width: var(--logo); display: flex; flex-direction: column; align-items: flex-start; pointer-events: none;
+  color: var(--ink); --lg-bg: var(--ink); --lg-fg: var(--ivory); transition: opacity var(--d-fast) var(--ez); }
+.rp-logo-svg { display: block; width: var(--logo); height: var(--logo); }
+.rp-byl { margin-top: 6px; white-space: nowrap; font: 600 var(--t-byl)/1 var(--f-small); letter-spacing: .2em; text-transform: uppercase; }
+.rp-byl small { font: inherit; letter-spacing: inherit; text-transform: none; }
+html.rp-byl-coral .rp-byl { color: var(--coral); }
+body.rp-ui-dark .rp-logo { color: var(--ivory); --lg-bg: var(--ivory); --lg-fg: var(--ink); }
+body.rp-at-foot .rp-logo { opacity: 0; }
+/* test build tag: top right, where main's MENU sits; its right edge is the mirrored logo edge. Remove with TEST_TAG = "" in the build */
+.rp-test { position: fixed; z-index: 340; right: var(--edge); top: calc(var(--logo-top) + 4px); white-space: nowrap; padding: 7px 12px; border: 1px solid currentColor; border-radius: var(--r-pill);
+  color: var(--ink); background: var(--ivory); text-align: right; pointer-events: none; transition: opacity var(--d-fast) var(--ez); }
+body.rp-ui-dark .rp-test { color: var(--ivory); background: var(--ink); }
+html.rp-phone .rp-test { padding: 6px 10px; letter-spacing: .06em; }
+
+/* ================= screens ================= */
+[data-screen] { position: relative; min-height: 100vh; min-height: 100svh; overflow-x: clip; }
+.rp-scr { display: flex; flex-direction: column; align-items: center; padding: var(--pad-top) 0 var(--bot); background: var(--ivory); color: var(--ink); text-align: center; --soft: var(--ink-soft); --line: var(--ink-line); }
+.rp-scr.rp-own-cta { padding-bottom: var(--pad-bot); }
+.rp-dark { background: var(--ink); color: var(--ivory); --soft: var(--ivory-soft); --line: var(--ivory-line); }
+.rp-slate { background: var(--slate); }
+.rp-panel { background: var(--trust-bg); }
+.rp-wrap { width: var(--frame); margin-inline: auto; display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; min-height: 0; }
+.rp-bd { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.rp-hd { width: var(--measure); max-width: 100%; display: flex; flex-direction: column; align-items: center; flex: none; }
+.rp-hd .r-h2 { margin-top: var(--g-kick); }
+.rp-hd .r-acc { margin-top: var(--g-h2); }
+.rp-hd .rp-intro { margin-top: var(--g-h2); max-width: var(--read); }
+.rp-hd + .rp-bd { margin-top: var(--g-intro); }
+/* the masked lines of a heading while it rises (rp.js wraps each line, then unwraps once it has played) */
+.rp-ln { display: block; overflow: clip; padding-bottom: .08em; margin-bottom: -.08em; }
+.rp-lni { display: block; }
+
+/* ================= buttons, chips, fields ================= */
+.rp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: var(--btn-h); padding: 0 1.6em; border: 1.5px solid var(--ink); border-radius: var(--r-pill);
+  background: var(--ink); color: var(--ivory); font: 600 var(--t-lab)/1 var(--f-small); letter-spacing: var(--ls-btn); text-transform: uppercase; text-align: center; text-decoration: none;
+  transition: background-color var(--d-fast) var(--ez), color var(--d-fast) var(--ez), border-color var(--d-fast) var(--ez); }
+.rp-btn:hover { background: transparent; color: var(--ink); }
+.rp-btn:disabled { opacity: .6; cursor: default; }
+.rp-dark .rp-btn, .rp-btn.rp-on-photo { background: var(--ivory); color: var(--ink); border-color: var(--ivory); }
+.rp-dark .rp-btn:hover, .rp-btn.rp-on-photo:hover { background: transparent; color: var(--ivory); }
+.rp-ghost, .rp-dark .rp-ghost { background: transparent; color: inherit; border-color: currentColor; }
+.rp-ghost:hover, .rp-dark .rp-ghost:hover { background: transparent; color: inherit; }
+.rp-btn-w { width: 100%; }
+.rp-tlink { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 8px; border: 0; background: none; color: inherit;
+  font: 400 var(--t-sm)/1.4 var(--f-disp); text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+/* chips that toggle (tabs, day and time chips, one-tap answers): pill, 1.5px line, selected = ink fill */
+.rp-chip { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; padding: 6px 1.1em; border: var(--bd); border-radius: var(--r-pill);
+  background: transparent; color: var(--ink); font: 600 var(--t-lab)/1.2 var(--f-small); letter-spacing: var(--ls-lab); text-transform: uppercase; text-align: center;
+  transition: background-color var(--d-fast) var(--ez), color var(--d-fast) var(--ez), border-color var(--d-fast) var(--ez); }
+.rp-chip:hover { border-color: var(--ink); }
+.rp-chip[aria-pressed=true], .rp-chip[aria-selected=true], .rp-chip[aria-checked=true] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.rp-chip:disabled { opacity: .4; cursor: default; }
+.rp-dark .rp-chip { color: var(--ivory); border-color: var(--ivory-line); }
+.rp-dark .rp-chip:hover { border-color: var(--ivory); }
+.rp-dark .rp-chip[aria-pressed=true], .rp-dark .rp-chip[aria-selected=true] { background: var(--ivory); border-color: var(--ivory); color: var(--ink); }
+/* fields: label (Label role) above, white input, 1.5px line, radius 3px, 48px, 16px text or more (no zoom on phones) */
+.rp-f { display: grid; gap: 8px; text-align: left; }
+.rp-in { display: block; width: 100%; min-height: 48px; padding: .7em .8em; border: var(--bd); border-radius: var(--r-field); background: var(--field); color: var(--ink);
+  font: 400 max(16px, var(--t-sm))/1.3 var(--f-disp); letter-spacing: 0; -webkit-appearance: none; appearance: none; }
+.rp-in::placeholder { color: var(--ink-soft); opacity: 1; }
+.rp-in:focus-visible { outline: var(--focus); outline-offset: 1px; }
+select.rp-in { padding-right: 44px; background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2361544c' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 14px center / 16px; }
+.rp-in[aria-invalid=true] { border-color: var(--error); }
+.rp-ferr, .rp-err { color: var(--error); }
+.rp-ferr:empty, .rp-err:empty { display: none; }
+/* "Artist's impression" on a render: Peignot chip, bottom left of the photo, inset 12px */
+.rp-ai { position: absolute; z-index: 3; left: 12px; bottom: 12px; padding: 5px 10px; border: 1px solid var(--ivory); border-radius: var(--r-pill); background: var(--scrim); color: var(--ivory);
+  font: 600 var(--t-chip)/1 var(--f-small); letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.rp-ai-top { top: 12px; bottom: auto; }
+/* photos: framed 6px (phone 12px), hover zoom 1.04 */
+.rp-pic { position: relative; overflow: hidden; border-radius: var(--r-photo); background: var(--sage); }
+.rp-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+@media (hover: hover) { .rp-zoom img { transition: transform 1.2s var(--ez-img); } .rp-zoom:hover img { transform: scale(1.04); } }
+
+/* ================= reveal: hidden only while JS is about to play it (html.rp-anim, set in the head; removed if GSAP is missing) ================= */
+html.rp-anim [data-screen] [data-rv], html.rp-anim [data-screen] .rp-hd > *, html.rp-anim #hero .rp-hero-txt > * { opacity: 0; }
+html.rp-anim [data-screen] [data-win] { clip-path: inset(50% 50% 50% 50%); }
+html.rp-anim #hero .rp-hero-pic { clip-path: inset(14% 17% 0% 17% round var(--r-window)); }
+html.rp-phone.rp-anim #hero .rp-hero-pic { clip-path: inset(7% 8% 0% 8% round var(--r-window)); }
+html.rp-anim [data-screen].rp-done [data-rv], html.rp-anim [data-screen].rp-done .rp-hd > *, html.rp-anim #hero.rp-done .rp-hero-txt > * { opacity: 1; }
+html.rp-anim [data-screen].rp-done [data-win], html.rp-anim #hero.rp-done .rp-hero-pic { clip-path: none; }
+
+/* ================= 01 hero: the words on ivory, the picture edge to edge under them; the line and the button sit on its foot ================= */
+.rp-hero { padding: var(--pad-top) 0 0; justify-content: flex-start; }
+.rp-hero-txt { width: var(--frame); max-width: var(--frame); display: flex; flex-direction: column; align-items: center; flex: none; }
+.rp-hero-logo img { width: clamp(180px, calc(240 * var(--u)), 300px); height: auto; }
+.rp-hero-txt .r-kick { margin-top: var(--g-kick); }
+.rp-hero-txt .r-h1 { margin-top: var(--g-kick); }
+.rp-hero-txt .r-h1 .rp-s { display: inline-block; }
+.rp-hero-sub { margin-top: var(--g-h2); max-width: var(--read); }
+.rp-price { margin-top: var(--s2); }
+.rp-facts { margin-top: var(--g-h2); display: flex; flex-wrap: wrap; justify-content: center; }
+.rp-facts li { padding: 4px 18px; }
+.rp-facts li + li { border-left: 1px solid var(--line); }
+.rp-hero-media { position: relative; flex: 1 1 0; min-height: 260px; width: 100%; margin-top: var(--g-intro); }
+.rp-hero-pic { position: absolute; inset: 0; overflow: hidden; background: var(--sage); }
+.rp-hero-pic img { width: 100%; height: 100%; object-fit: cover; }
+.rp-hero-pic .rp-ai { left: var(--edge); top: 16px; bottom: auto; }
+.rp-hero-pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: min(60%, 340px); pointer-events: none;
+  background: linear-gradient(to top, rgba(12, 9, 7, .62) 0%, rgba(12, 9, 7, .3) 48%, rgba(12, 9, 7, 0) 100%); }
+.rp-hero-act { position: absolute; z-index: 2; left: var(--edge); right: var(--edge); bottom: calc(var(--s6) + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: center; gap: var(--s4);
+  color: var(--ivory); pointer-events: none; }
+.rp-hero-act > * { pointer-events: auto; }
+html.rp-phone .rp-facts { display: grid; grid-template-columns: 1fr 1fr; width: 100%; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+html.rp-phone .rp-facts li { padding: 8px 4px; }
+html.rp-phone .rp-facts li + li { border-left: 0; }
+html.rp-phone .rp-facts li:nth-child(even) { border-left: 1px solid var(--line); }
+html.rp-phone .rp-facts li:nth-child(n+3) { border-top: 1px solid var(--line); }
+html.rp-phone .rp-hero-act { bottom: calc(20px + env(safe-area-inset-bottom, 0px)); gap: var(--s3); }
+
+/* ================= 02 reasons: two screens of three cards on a computer, three screens of two on a phone ================= */
+.rp-cards { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); text-align: left; flex: 1 1 auto; min-height: 0; max-height: 100%; }
+.rp-card { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-height: 0; }
+.rp-card-f { min-height: 120px; }
+/* the three pictures in a row share one height, whatever the length of each card's text */
+@supports (grid-template-rows: subgrid) {
+  html:not(.rp-phone) .rp-cards { grid-template-rows: minmax(0, 1fr) auto; }
+  html:not(.rp-phone) .rp-card { grid-row: span 2; grid-template-rows: subgrid; }
+}
+.rp-card-t { padding-top: var(--s5); display: flex; flex-direction: column; gap: var(--s2); }
+.rp-card-pain { color: var(--soft); }
+html.rp-phone .rp-cards { grid-template-columns: 1fr; grid-auto-rows: minmax(0, 1fr); gap: var(--s4); }
+html.rp-phone .rp-card { grid-template-rows: none; grid-template-columns: 112px minmax(0, 1fr); column-gap: 14px; align-items: stretch; }
+html.rp-phone .rp-card-f { min-height: 0; height: 100%; }
+html.rp-phone .rp-card-t { padding-top: 0; gap: var(--s1); justify-content: center; }
+
+/* ================= 03 the commute: where you live, where you work, both routed the same way ================= */
+.rp-cm { width: 100%; min-height: clamp(220px, 26svh, 360px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--gap); text-align: left; align-items: stretch; }
+.rp-cm-in { display: flex; flex-direction: column; justify-content: center; gap: var(--s5); }
+.rp-combo { position: relative; }
+.rp-sugg { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: 4px; max-height: 288px; overflow-y: auto; background: var(--field); border: var(--bd); border-radius: var(--r-field); }
+.rp-sugg[hidden] { display: none; }
+.rp-sugg li { min-height: 48px; display: flex; align-items: center; padding: 8px .8em; cursor: pointer; font: 400 max(16px, var(--t-sm))/1.3 var(--f-disp); color: var(--ink); }
+.rp-sugg li + li { border-top: 1px solid var(--ink-line); }
+.rp-sugg li[aria-selected=true], .rp-sugg li:hover { background: var(--ivory); }
+.rp-sugg .rp-sugg-h { min-height: 36px; cursor: default; font: 600 var(--t-lab)/1.3 var(--f-small); letter-spacing: var(--ls-lab); text-transform: uppercase; color: var(--ink-soft); background: none !important; }
+.rp-cm-msg { color: var(--soft); }
+.rp-cm-msg:empty { display: none; }
+.rp-mins { display: flex; align-items: center; gap: var(--s3); }
+.rp-mins .rp-in { width: 140px; -moz-appearance: textfield; }
+.rp-mins .rp-in::-webkit-outer-spin-button, .rp-mins .rp-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rp-mins[hidden], .rp-cm [hidden] { display: none !important; }
+.rp-mapbox { position: relative; min-height: 0; border-radius: var(--r-photo); overflow: hidden; background: var(--sage); isolation: isolate; z-index: 0; }
+#rpMap { position: absolute; inset: 0; }
+.rp-pin { width: 18px; height: 18px; border: 3px solid var(--field); border-radius: 50%; }
+.rp-pin-roots { background: var(--coral); }
+.rp-pin-work { background: var(--ink); border-radius: 4px; }
+.rp-pin-home { background: var(--slate); }
+.leaflet-tooltip.rp-tt { background: var(--ink); color: var(--ivory); border: 0; border-radius: var(--r-field); box-shadow: none; padding: 4px 8px; font: 600 12px/1.2 var(--f-small); letter-spacing: .14em; text-transform: uppercase; }
+.leaflet-tooltip.rp-tt::before { display: none; }
+.rp-mapbox .leaflet-control-attribution { font-size: 10px; line-height: 1.3; }
+.rp-cm-out { margin-top: var(--g-item); width: 100%; text-align: left; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.6fr); gap: var(--gap); align-items: end; border-top: 1px solid var(--line); padding-top: var(--g-item); }
+.rp-cm-n { display: flex; flex-direction: column; gap: var(--s2); }
+.rp-cm-n .r-num { display: flex; align-items: baseline; gap: .12em; }
+.rp-cm-n .r-num small { font: 600 var(--t-lab)/1 var(--f-small); letter-spacing: var(--ls-lab); text-transform: uppercase; }
+.rp-cm-n.rp-empty .r-num { opacity: .35; }
+.rp-cm-say { text-align: left; }
+.rp-cm-ft { margin-top: var(--g-item); width: var(--measure); max-width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
+html.rp-phone .rp-cm { grid-template-columns: 1fr; min-height: 0; }
+html.rp-phone .rp-cm-in { gap: var(--s4); }
+html.rp-phone .rp-cm-out { grid-template-columns: 1fr 1fr; row-gap: var(--s4); margin-top: var(--s5); padding-top: var(--s4); }
+html.rp-phone .rp-cm-say { grid-column: 1 / -1; }
+html.rp-phone .rp-sugg { max-height: 240px; }
+
+/* ================= 04 the villa, floor by floor: the v2 "Step inside" explorer ================= */
+.rp-lv-cta { margin-top: var(--g-item); display: flex; align-items: center; justify-content: center; gap: var(--s5); flex: none; }
+html.rp-phone .rp-lv-cta { flex-direction: column; gap: var(--s2); margin-top: var(--s3); }
+html.rp-phone .rp-lv-cta .rp-btn { width: 100%; }
+/* computer: the drawing, the five labels, the preview that tours the floors; Step inside opens the rooms of a floor */
+.fxs { position: relative; flex: 1 1 0; min-height: 360px; width: 100%; background: var(--ivory); color: var(--ink); border-radius: var(--r-photo); overflow: hidden; isolation: isolate; text-align: left; --soft: var(--ink-soft); --line: var(--ink-line); }
+.fx-house { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, .9fr) minmax(220px, 300px) minmax(0, 1.3fr); grid-template-rows: minmax(0, 1fr); align-items: stretch;
+  column-gap: var(--gap); padding: var(--s6); }
+.fx-svg { grid-column: 1; grid-row: 1; display: block; width: 100%; height: 100%; min-height: 0; overflow: visible; }
+.fx-lines path { fill: none; stroke: var(--ink); stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
+.fx-soft path, .fx-soft circle { fill: none; stroke: var(--ink); stroke-width: 2; opacity: .55; stroke-linecap: round; stroke-linejoin: round; }
+.fx-shaft { fill: var(--blush); }
+.fx-lift { fill: var(--coral); }
+.fxb { fill: var(--aqua); opacity: 0; transition: opacity .45s var(--ez); cursor: pointer; pointer-events: all; }
+.fxb.hot { opacity: .38; } .fxb.seen { opacity: .14; } .fxb.seen.hot { opacity: .42; }
+.fx-tags { grid-column: 2; grid-row: 1; position: relative; height: 100%; z-index: 1; }
+.fx-lead { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.fx-lead path { fill: none; stroke: var(--ink-line); stroke-width: 1; stroke-dasharray: 3 4; transition: stroke .35s; }
+.fx-lead path.hot { stroke: var(--coral); stroke-dasharray: none; stroke-width: 1.5; }
+.fx-lead circle { fill: var(--ink); } .fx-lead circle.hot { fill: var(--coral); }
+.fx-tags li { position: absolute; left: 0; right: 0; transform: translateY(-50%); }
+.fx-tags button { position: relative; display: grid; grid-template-columns: 40px 1fr 18px; gap: 12px; align-items: center; width: 100%; min-height: 52px; text-align: left; padding: 5px 14px 5px 5px;
+  border: 1.5px solid transparent; border-radius: var(--r-pill); background: none; color: var(--ink); transition: background-color var(--d-fast) var(--ez), color var(--d-fast) var(--ez), border-color var(--d-fast) var(--ez); }
+.fx-tags .n { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; }
+.fx-tags .w { display: flex; flex-direction: column; gap: 4px; }
+.fx-tags small { color: var(--soft); }
+.fx-tags .tick { width: 18px; height: 18px; border-radius: 50%; opacity: 0; background: var(--aqua) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='%2361544c' stroke-width='1.8'/%3E%3C/svg%3E") center/14px no-repeat; transition: opacity .4s; }
+.fx-tags button.seen .tick { opacity: 1; }
+.fx-tags button:hover { border-color: var(--ink-line); }
+.fx-tags button.hot { background: var(--ink); color: var(--ivory); --soft: var(--ivory-soft); }
+.fx-peek { grid-column: 3; grid-row: 1; position: relative; overflow: hidden; background: var(--sage); border-radius: var(--r-photo); color: var(--ivory); min-height: 0; z-index: 1; }
+.fx-peek-in { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.fx-peek figure, .fx-room figure { position: absolute; inset: 0; margin: 0; clip-path: inset(50% 50% 50% 50%); }
+.fx-peek figure.on, .fx-room figure.on { clip-path: inset(0 0 0 0); }
+.fx-peek figure.mi, .fx-room figure.mi { background: var(--ink); overflow: hidden; }
+.mi .mg { display: grid; gap: 3px; width: 100%; height: 100%; }
+.mi img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: cover; }
+.mi .n1 { grid-template-columns: 1fr; } .mi .n2 { grid-template-columns: 1fr 1fr; }
+.mi .n3 { grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr; } .mi .n3 img:first-child { grid-row: 1 / span 2; }
+.fx-peek .mi .mg { display: block; } .fx-peek .mi .mg img:not(:first-child) { display: none; }
+.fx-room .mi .mg { display: flex; gap: 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.fx-room .mi .mg::-webkit-scrollbar { display: none; }
+.fx-room .mi .mg img { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.fx-peek .mi .rp-ai { left: auto; right: 12px; top: 64px; bottom: auto; }
+.fx-room .mi .rp-ai { top: 20px; bottom: auto; }
+.fx-peek::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: min(80%, 17rem); pointer-events: none; background: linear-gradient(0deg, rgba(12, 9, 7, .72) 0, rgba(12, 9, 7, .4) 55%, rgba(12, 9, 7, 0) 100%); }
+.fx-pcap { position: absolute; left: var(--s5); right: var(--s5); bottom: var(--s5); z-index: 2; pointer-events: none; display: flex; flex-direction: column; gap: var(--s2); --soft: var(--ivory-soft); }
+.fx-pgo { position: absolute; right: 12px; top: 12px; z-index: 2; pointer-events: none; display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border-radius: var(--r-pill); background: var(--ivory); color: var(--ink); }
+.fx-pgo svg { width: 12px; height: 12px; }
+.fx-pause { position: absolute; left: 12px; top: 12px; z-index: 3; width: 44px; height: 44px; border-radius: 50%; background: var(--scrim); border: 1px solid var(--ivory-line); color: var(--ivory); display: grid; place-items: center; }
+.fx-pause svg { width: 14px; height: 14px; }
+.fx-pause .pl { display: none; } .fx-pause.off .ps { display: none; } .fx-pause.off .pl { display: block; }
+.fx-pbar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 3; background: var(--ivory-line); }
+.fx-pbar i { display: block; height: 100%; width: 100%; background: var(--coral); transform: scaleX(0); transform-origin: 0 50%; }
+.fx-pbar i.run { animation: fxbar 4s linear forwards; }
+.fx-peek.hold .fx-pbar i.run { animation-play-state: paused; }
+@keyframes fxbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.fx-room { position: absolute; inset: 0; z-index: 4; visibility: hidden; clip-path: inset(50% 50% 50% 50%); color: var(--ivory); --soft: var(--ivory-soft); }
+.fx-room::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(0deg, rgba(12, 9, 7, .72) 0, rgba(12, 9, 7, .44) 55%, rgba(12, 9, 7, 0) 100%) bottom / 100% min(62%, 19rem) no-repeat, linear-gradient(180deg, rgba(12, 9, 7, .4), rgba(12, 9, 7, 0)) top / 100% 6rem no-repeat; }
+.fx-hs { position: absolute; right: 88px; bottom: var(--s6); z-index: 4; display: flex; align-items: center; gap: 12px; color: var(--ivory); }
+.fx-hc { min-width: 3.6em; text-align: center; }
+.fx-hs button, .fx-rail button, .rs-pb, .rp-lb button i { width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; display: grid; place-items: center; padding: 0; transition: background-color var(--d-fast) var(--ez), color var(--d-fast) var(--ez), opacity var(--d-fast) var(--ez); }
+.fx-hs button { background: var(--scrim); }
+.fx-hs button:disabled, .rs-pb:disabled { opacity: .35; cursor: default; }
+.fx-hs svg, .rs-pb svg, .rp-lb button svg, .fx-rail svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fx-hs.one { display: none; }
+.fx-back { position: absolute; right: var(--s4); top: var(--s4); z-index: 4; }
+.fx-back svg { width: 18px; height: 18px; }
+.fx-rail { position: absolute; right: var(--s4); top: 50%; transform: translateY(-50%); z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px; border-radius: var(--r-pill); background: var(--scrim); }
+.fx-rail button { width: 44px; height: 44px; border: 0; }
+.fx-rail .fx-dot.on { background: var(--ivory); color: var(--ink); }
+.fx-rail button:disabled { opacity: .3; cursor: default; }
+.fx-cap { position: absolute; left: var(--s6); right: 260px; bottom: var(--s6); z-index: 4; text-align: left; display: flex; flex-direction: column; gap: var(--s2); }
+.fx-cap p { max-width: 30em; }
+.fx-note { position: absolute; left: var(--s6); bottom: 10px; z-index: 0; }
+@media (max-height: 760px) { html.rp-desk .fx-tags small { display: none; } html.rp-desk .fx-tags .n { width: 34px; height: 34px; } html.rp-desk .fx-tags button { grid-template-columns: 34px 1fr 18px; min-height: 46px; }
+  html.rp-desk .fx-rail { top: 72px; transform: none; gap: 2px; padding: 4px; } }
+/* phone: the picture with its line on top, the drawing and the five levels under it */
+.lvb { width: 100%; text-align: left; flex: none; }
+.lvb-pic { position: relative; aspect-ratio: 2 / 1; border-radius: var(--r-photo); overflow: hidden; background: var(--slate); }
+.lvb-f { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity .7s var(--ez); }
+.lvb-f.on { opacity: 1; z-index: 1; }
+.lvb-f img { width: 100%; height: 100%; object-fit: cover; }
+.lvb-f figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 14px 14px; display: flex; flex-direction: column; gap: 4px; color: var(--ivory); background: linear-gradient(rgba(12, 9, 7, 0), rgba(12, 9, 7, .72)); pointer-events: none; }
+.lvb-f .rp-ai { top: 12px; bottom: auto; }
+.lvb-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--ivory-line); z-index: 2; pointer-events: none; }
+.lvb-bar i { display: block; height: 100%; background: var(--coral); transform-origin: 0 50%; transform: scaleX(0); }
+.lvb-card { margin-top: var(--s2); background: var(--ivory); color: var(--ink); border-radius: var(--r-photo); padding: 10px 10px 10px 12px; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 10px; align-items: center; }
+.lv2-svg { width: 100%; height: auto; max-height: 170px; display: block; overflow: visible; }
+.lv2-svg .fxb { opacity: 1; fill: transparent; transition: fill .5s var(--ez); }
+.lv2-svg .fx-shaft { fill: var(--blush); pointer-events: none; }
+.lv2-svg .fx-lines path { fill: none; stroke: var(--ink); stroke-width: 5; pointer-events: none; }
+.lv2-svg .fx-soft * { fill: none; stroke: var(--ink); stroke-width: 2.5; opacity: .7; pointer-events: none; }
+.lv2-svg .fx-lift { fill: var(--coral); transition: transform 1.1s cubic-bezier(.65, 0, .35, 1); pointer-events: none; }
+.lvb[data-lv="0"] .fxb[data-z="0"], .lvb[data-lv="1"] .fxb[data-z="1"], .lvb[data-lv="2"] .fxb[data-z="2"], .lvb[data-lv="3"] .fxb[data-z="3"], .lvb[data-lv="4"] .fxb[data-z="4"] { fill: var(--aqua); fill-opacity: .4; }
+.lvb-list { display: flex; flex-direction: column; gap: 0; }
+.lvb-list button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 3px 10px 3px 4px; border: 0; border-radius: var(--r-pill); background: none; color: var(--ink); text-align: left; transition: background-color .45s var(--ez), color .45s var(--ez); }
+.lvb-n { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid currentColor; display: grid; place-items: center; }
+.lvb-list button[aria-selected=true] { background: var(--ink); color: var(--ivory); }
+.rp-lv-note { margin-top: var(--s2); }
+
+/* ================= 05 the gallery: two tabs, the photos a page at a time, the lightbox ================= */
+.rp-gtabs-w { display: flex; flex-direction: column; align-items: center; gap: var(--s2); flex: none; }
+.rp-gtabs { display: inline-flex; gap: var(--s2); }
+.rp-gnote[hidden] { display: none; }
+.rs-strip { display: flex; flex-direction: column; flex: 1 1 0; min-height: 260px; width: 100%; margin-top: var(--g-item); }
+.rs-track { flex: 1 1 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); gap: var(--gap); transition: opacity .3s var(--ez); }
+.rs-track.out { opacity: 0; }
+.rg { position: relative; min-width: 0; min-height: 0; border-radius: var(--r-photo); cursor: zoom-in; }
+.rg[hidden] { display: none; }
+.rg figure { position: absolute; inset: 0; }
+.rgp { position: absolute; inset: 0; overflow: hidden; border-radius: var(--r-photo); background: var(--ink); }
+.rgp img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ez-img); }
+@media (hover: hover) { .rg:hover .rgp img { transform: scale(1.04); } }
+.rg figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 48px 16px 14px; color: var(--ivory); background: linear-gradient(0deg, rgba(12, 9, 7, .72) 0, rgba(12, 9, 7, .38) 58%, rgba(12, 9, 7, 0) 100%);
+  border-radius: 0 0 var(--r-photo) var(--r-photo); text-align: left; pointer-events: none; }
+.rg .rp-ai { top: 12px; bottom: auto; }
+.rs-pg { display: flex; align-items: center; justify-content: center; gap: var(--s5); margin-top: var(--s4); flex: none; }
+.rs-pg[hidden] { display: none; }
+.rs-pn { min-width: 12em; text-align: center; }
+html.rp-phone .rs-track { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px; }
+html.rp-phone .rs-track.land { grid-template-columns: 1fr; }
+html.rp-phone .rg figcaption { display: none; }
+html.rp-phone .rs-pn { min-width: 8em; }
+/* the lightbox */
+.rp-lb { position: fixed; inset: 0; z-index: 1000; display: none; color: var(--ivory); }
+.rp-lb.rp-open { display: block; }
+.rp-lb-bd { position: absolute; inset: 0; background: var(--ink); opacity: 0; transition: opacity .4s var(--ez); }
+.rp-lb.rp-show .rp-lb-bd { opacity: .97; }
+.rp-lb-panel { position: absolute; top: calc(var(--logo-top) + var(--logo) + 40px); left: calc(var(--edge) + 64px); right: calc(var(--edge) + 64px); bottom: 5svh; display: flex; flex-direction: column; min-height: 0; }
+.rp-lb-stage { position: relative; flex: 1; min-height: 0; }
+.rp-lb-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .45s var(--ez), clip-path 1s var(--ez); }
+.rp-lb-stage img.on { opacity: 1; }
+.rp-lb-cap { flex: none; margin: var(--s4) 0 0; min-height: 1.4em; text-align: center; opacity: 0; transition: opacity .35s var(--ez) .2s; }
+.rp-lb.rp-show .rp-lb-cap { opacity: 1; }
+.rp-lb button { position: absolute; display: grid; place-items: center; width: 52px; height: 52px; padding: 0; border: 0; background: none; color: var(--ivory); opacity: 0; transition: opacity .35s var(--ez) .2s; }
+.rp-lb.rp-show button { opacity: 1; }
+.rp-lb button:focus-visible { outline: none; } .rp-lb button:focus-visible i { outline: var(--focus); outline-offset: 2px; }
+.rp-lb-x { top: -64px; right: -6px; }
+.rp-lb-pv, .rp-lb-nx { top: 50%; margin-top: -26px; }
+.rp-lb-pv { left: -64px; } .rp-lb-nx { right: -64px; }
+html.rp-phone .rp-lb-panel { top: calc(var(--logo-top) + var(--logo) + 40px); left: var(--edge); right: var(--edge); bottom: calc(3svh + env(safe-area-inset-bottom, 0px)); }
+html.rp-phone .rp-lb-x { top: -64px; right: -6px; }
+html.rp-phone .rp-lb-pv, html.rp-phone .rp-lb-nx { display: none; }
+
+/* ================= 06 the walkthrough film ================= */
+.rp-wtbox { position: relative; flex: none; width: min(100%, calc((100svh - var(--film-room, max(420px, calc(450 * var(--u))))) * 16 / 9)); aspect-ratio: 16 / 9; border-radius: var(--r-photo); overflow: hidden; background: var(--slate); }
+.rp-wtbox video { display: block; width: 100%; height: 100%; object-fit: cover; background: var(--slate); }
+.rp-wtcard { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; color: var(--ivory); cursor: pointer; }
+.rp-wtcard img { width: 100%; height: 100%; object-fit: cover; }
+.rp-play { position: absolute; left: 50%; top: 50%; width: 72px; height: 72px; margin: -36px 0 0 -36px; border-radius: 50%; background: var(--scrim); border: 1.5px solid var(--ivory); }
+.rp-play::after { content: ""; position: absolute; left: 29px; top: 23px; border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent var(--ivory); }
+.rp-wtl { position: absolute; z-index: 2; left: 0; right: 0; bottom: 16px; }
+.rp-wtcard::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; pointer-events: none; background: linear-gradient(0deg, rgba(12, 9, 7, .62), rgba(12, 9, 7, 0)); }
+.rp-wtcard .rp-play { z-index: 2; }
+.rp-wtcard .rp-ai { top: 12px; bottom: auto; }
+.rp-film-cap { margin-top: var(--g-item); max-width: var(--read); }
+.rp-film-cap + .rp-film-cap { margin-top: var(--s1); }
+html.rp-phone .rp-wtbox { width: 100%; }
+.rp-filmdlg { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 72px var(--edge) 24px; background: var(--ink); color: var(--ivory); opacity: 0; transition: opacity .3s var(--ez); }
+.rp-filmdlg[hidden] { display: none; }
+.rp-filmdlg.rp-open { opacity: 1; }
+.rp-film-in { position: relative; width: min(100%, calc((100vh - 120px) * 16 / 9), 1280px); }
+.rp-film-box { position: relative; aspect-ratio: 16 / 9; background: var(--slate); border-radius: var(--r-photo); overflow: hidden; }
+.rp-film-box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rp-film-x { position: absolute; top: -60px; right: 0; }
+
+/* ================= 07 about us: the main site's About element (kicker, heading, script, lead, thin numerals), with the three v2 lines ================= */
+.rp-quiet { color: inherit; }
+html.rp-byl-coral .rp-quiet { color: var(--coral); }
+.rp-nums { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); }
+.rp-nums li { display: flex; flex-direction: column; align-items: center; gap: var(--s3); }
+.rp-own { margin-top: var(--g-item); padding-top: var(--g-item); width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); border-top: 1px solid var(--line); }
+.rp-own li { display: flex; flex-direction: column; align-items: center; gap: var(--s2); }
+.rp-round, .rp-seal { width: clamp(64px, calc(88 * var(--u)), 104px); height: clamp(64px, calc(88 * var(--u)), 104px); border-radius: 50%; object-fit: cover; flex: none; }
+.rp-seal { border: var(--bd); display: grid; place-items: center; }
+.rp-own .rp-rera-n { white-space: nowrap; }
+html.rp-phone .rp-nums { grid-template-columns: 1fr 1fr; row-gap: var(--s4); }
+html.rp-phone .rp-nums li { gap: var(--s1); }
+html.rp-phone .rp-own { grid-template-columns: 1fr; gap: var(--s3); margin-top: var(--s4); padding-top: var(--s4); text-align: left; }
+html.rp-phone .rp-own li { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; row-gap: 2px; align-items: center; }
+html.rp-phone .rp-own li > div { display: contents; }
+html.rp-phone .rp-own .rp-round, html.rp-phone .rp-own .rp-seal { width: 56px; height: 56px; grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+html.rp-phone .rp-own b { grid-column: 2; grid-row: 1; align-self: end; }
+html.rp-phone .rp-own div > span { grid-column: 2; grid-row: 2; align-self: start; }
+html.rp-phone .rp-own li.rp-own-wide div > span { grid-column: 1 / -1; grid-row: 3; }
+html.rp-phone .rp-own li.rp-own-wide .rp-seal { grid-row: 1 / span 2; align-self: center; }
+.rp-own b { font-weight: 600; }
+.rp-own div { display: flex; flex-direction: column; gap: var(--s1); }
+
+/* ================= 08 the site visit: heading centred, then the photo and the steps side by side ================= */
+.rp-vs { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap); align-items: stretch; text-align: left; flex: 1 1 auto; min-height: 0; }
+.rp-vs-pic { min-height: 200px; }
+.rp-vs-txt { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: var(--g-item); }
+.rp-vsteps { width: 100%; display: grid; gap: var(--s4); }
+.rp-vsteps li { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s4); align-items: center; padding-top: var(--s4); border-top: 1px solid var(--line); }
+.rp-vs-n { width: 48px; height: 48px; border-radius: 50%; border: var(--bd); display: grid; place-items: center; }
+html.rp-phone .rp-vs { grid-template-columns: 1fr; grid-template-rows: minmax(140px, 1fr) auto; gap: var(--s4); }
+html.rp-phone .rp-vs-pic { min-height: 0; }
+html.rp-phone .rp-vs-txt { gap: var(--s4); align-items: stretch; }
+html.rp-phone .rp-vsteps { gap: var(--s3); }
+html.rp-phone .rp-vsteps li { grid-template-columns: 40px minmax(0, 1fr); gap: var(--s3); padding-top: var(--s3); }
+html.rp-phone .rp-vs-n { width: 40px; height: 40px; }
+.rp-vs-end { text-align: left; }
+
+/* ================= 09 questions: one answer open at a time ================= */
+.rp-acc { width: var(--measure); max-width: 100%; text-align: left; border-bottom: 1px solid var(--line); }
+.rp-q { border-top: 1px solid var(--line); }
+.rp-q h3 { font: inherit; letter-spacing: inherit; }
+.rp-q-b { width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); padding: var(--s3) 0; border: 0; background: none; color: inherit; text-align: left; }
+.rp-q-b i { position: relative; flex: none; width: 16px; height: 16px; }
+.rp-q-b i::before, .rp-q-b i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; margin-top: -.75px; background: currentColor; transition: transform var(--d-fast) var(--ez); }
+.rp-q-b i::after { transform: rotate(90deg); }
+.rp-q-b[aria-expanded=true] i::after { transform: rotate(0); }
+.rp-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .4s var(--ez); }
+.rp-a > div { overflow: hidden; min-height: 0; }
+.rp-a.rp-open { grid-template-rows: 1fr; }
+.rp-a p { padding: 0 0 var(--s4); max-width: var(--read); }
+
+/* ================= 10 the form and the footer share the last screen ================= */
+.rp-last { padding-bottom: 0; }
+.rp-last .rp-wrap { flex: 1 1 auto; }
+.rp-enquiry { width: 100%; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.rp-visit-in { width: var(--measure); max-width: 100%; max-height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; text-align: left; background: var(--ivory); color: var(--ink); border-radius: var(--r-photo);
+  padding: var(--s6); --soft: var(--ink-soft); --line: var(--ink-line); }
+.rp-foot { flex: none; width: 100%; margin-top: var(--g-intro); padding: var(--s5) var(--edge) calc(var(--s5) + env(safe-area-inset-bottom, 0px)); background: var(--slate); color: var(--ivory); text-align: center; --soft: var(--ivory-soft); display: flex; flex-direction: column; align-items: center; gap: var(--s1); }
+.rp-foot .r-sm { max-width: var(--read); }
+html.rp-phone .rp-visit-in { padding: var(--s5) var(--s4); }
+html.rp-phone .rp-foot { padding-top: var(--s4); padding-bottom: calc(var(--s4) + env(safe-area-inset-bottom, 0px)); }
+
+/* ---------- the visit flow (the sheet and the inline form share it) ---------- */
+.rp-dark .rp-visit-in .rp-btn { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+.rp-dark .rp-visit-in .rp-btn:hover { background: transparent; color: var(--ink); }
+.rp-dark .rp-visit-in .rp-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.rp-dark .rp-visit-in .rp-chip { color: var(--ink); border-color: var(--ink-line); }
+.rp-dark .rp-visit-in .rp-chip:hover { border-color: var(--ink); }
+.rp-dark .rp-visit-in .rp-chip[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+.rp-step[hidden] { display: none; }
+.rp-step { display: flex; flex-direction: column; gap: var(--s4); }
+.rp-step.rp-enter { animation: rpRise .5s var(--ez) both; }
+@keyframes rpRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.rp-step-hd { display: flex; flex-direction: column; gap: var(--s2); }
+.rp-st { outline: 0; }
+.rp-inline .rp-step[data-step="1"] .rp-step-hd { display: none; }      /* the last screen's own heading says the same words */
+.rp-form { display: grid; gap: var(--s4); }
+.rp-form-row { display: grid; gap: var(--s4); }
+html.rp-desk .rp-inline .rp-form-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+.rp-tel { display: flex; gap: var(--s2); }
+.rp-tel select.rp-in { width: auto; max-width: 46%; flex: none; padding-right: 36px; background-position: right 10px center; }
+.rp-tel select[hidden], .rp-tel input[hidden] { display: none; }
+.rp-tel .rp-ccx { width: 88px; flex: none; }
+.rp-tel input[name=phone] { flex: 1; min-width: 0; }
+.rp-stepn { color: var(--soft); text-align: center; }
+.rp-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px 0 0; border: 0; background: none; color: var(--ink); }
+.rp-back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* step 2: visit or call, a day, a time, one optional question */
+.rp-qg { display: flex; flex-direction: column; gap: var(--s2); }
+.rp-opts { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.rp-mode { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.rp-days { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+.rp-days .rp-chip { padding: 6px 2px; border-radius: 14px; min-height: 56px; letter-spacing: .04em; }
+.rp-days small, .rp-times small { font: inherit; letter-spacing: .1em; opacity: .75; }
+.rp-days .rp-wk { opacity: .6; }
+.rp-opt-l { text-transform: none; letter-spacing: .05em; opacity: .7; }
+.rp-times[hidden] { display: none; }
+.rp-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(7.4em, 1fr)); gap: var(--s2); }
+.rp-times .rp-chip { border-radius: 14px; }
+.rp-tnote { color: var(--soft); }
+.rp-wother[hidden] { display: none; }
+.rp-step .rp-skip { align-self: center; }
+.rp-thanks { align-items: flex-start; }
+.rp-thanks .rp-btn { align-self: stretch; }
+.rp-note[hidden] { display: none; }
+.rp-testnote { align-self: flex-start; padding: 6px 12px; border: 1px dashed var(--ink-line); border-radius: var(--r-pill); color: var(--soft); }
+html.rp-phone .rp-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- the sheet: a bottom sheet on phones, a centred dialog on a computer (it scrolls inside; snapping is paused) ---------- */
+.rp-sheet { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-end; justify-content: center; color: var(--ink); text-align: left; --soft: var(--ink-soft); --line: var(--ink-line); }
+.rp-sheet[hidden] { display: none; }
+.rp-sheet-bd { position: absolute; inset: 0; background: var(--ink); opacity: 0; transition: opacity .35s var(--ez); }
+.rp-sheet.rp-open .rp-sheet-bd { opacity: .72; }
+.rp-sheet-p { position: relative; width: 100%; max-height: 92vh; max-height: 92dvh; display: flex; flex-direction: column; background: var(--ivory); border-radius: 18px 18px 0 0;
+  transform: translateY(100%); transition: transform .5s var(--ez); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.rp-sheet.rp-open .rp-sheet-p { transform: none; }
+.rp-sheet-body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 64px var(--edge) var(--s5); }
+.rp-sheet-p::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 2px; background: var(--ink-line); }
+.rp-sheet-x { position: absolute; top: 8px; right: 8px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; border: 0; border-radius: var(--r-pill); background: transparent; color: var(--ink); }
+.rp-sheet-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.rp-sheet .rp-back { position: relative; z-index: 2; margin: -56px 0 var(--s2) 0; min-height: 48px; }
+html.rp-desk .rp-sheet { align-items: center; padding: 24px; }
+html.rp-desk .rp-sheet-p { width: 580px; max-width: 100%; max-height: min(820px, calc(100vh - 48px)); border-radius: var(--r-photo); transform: translateY(16px); opacity: 0; transition: transform .5s var(--ez), opacity .35s var(--ez); }
+html.rp-desk .rp-sheet.rp-open .rp-sheet-p { transform: none; opacity: 1; }
+html.rp-desk .rp-sheet-p::before { display: none; }
+html.rp-desk .rp-sheet-body { padding: 72px 40px 36px; }
+
+/* ---------- the booking button that stays: bottom centre (phone: the width of the frame) ----------
+   Hidden over the hero (its own button is there), while another booking button or the form is on screen, and over the footer. */
+.rp-stick { position: fixed; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); z-index: 300; display: flex; justify-content: center; pointer-events: none;
+  opacity: 0; transform: translateY(16px); visibility: hidden; transition: opacity .35s var(--ez), transform .5s var(--ez), visibility 0s linear .5s; }
+.rp-stick.rp-on { opacity: 1; transform: none; visibility: visible; transition: opacity .35s var(--ez), transform .5s var(--ez), visibility 0s; }
+.rp-stick .rp-btn { pointer-events: auto; }
+body.rp-ui-dark .rp-stick .rp-btn { background: var(--ivory); color: var(--ink); border-color: var(--ivory); }
+html.rp-phone .rp-stick { left: var(--edge); right: var(--edge); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+html.rp-phone .rp-stick .rp-btn { width: 100%; }
+
+/* v1 iteration (3 Dec review call): quieter price line under the headline, no all-in */
+.rp-hero .rp-price { margin-top: var(--g-h2); padding: 10px 22px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); display: inline-block; }
+.rp-hero .rp-price-dot { padding: 0 .6em; color: var(--coral, #E77667); }
+/* v1 iteration: eight cards, two rows of four (desktop) */
+html:not(.rp-phone) .rp-reasons .rp-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+/* v1 iteration: visible result label, button under the commute tool */
+.rp-cm-say .rp-cm-tb { display: block; margin-bottom: var(--s1); color: var(--coral); }
+.rp-cm-ft .rp-btn { margin-top: var(--s2); }
+/* v1 iteration: artist's impressions only, then an invitation to the real model villa */
+.rp-gal-cta { margin-top: var(--g-item); display: flex; flex-direction: column; align-items: center; gap: var(--s2); text-align: center; }
+
+/* the picked place on the map: a soft coral glow that breathes, with a ring that ripples out */
+.rp-pin-live { position: relative; box-shadow: 0 0 0 3px rgba(232,119,103,.35), 0 0 18px 6px rgba(232,119,103,.55); animation: rpGlow 1.8s ease-in-out infinite; }
+.rp-pin-live::before, .rp-pin-live::after { content: ""; position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 2px solid var(--coral); opacity: 0; animation: rpRipple 2.2s cubic-bezier(.2,.6,.3,1) infinite; pointer-events: none; }
+.rp-pin-live::after { animation-delay: 1.1s; }
+@keyframes rpRipple { 0% { transform: scale(1); opacity: .85; } 100% { transform: scale(4.2); opacity: 0; } }
+@keyframes rpGlow { 0%,100% { box-shadow: 0 0 0 3px rgba(232,119,103,.35), 0 0 14px 4px rgba(232,119,103,.45); } 50% { box-shadow: 0 0 0 5px rgba(232,119,103,.25), 0 0 26px 10px rgba(232,119,103,.7); } }
+@media (prefers-reduced-motion: reduce) { .rp-pin-live, .rp-pin-live::before, .rp-pin-live::after { animation: none; } .rp-pin-live::before { opacity: .5; transform: scale(2); } }
+
+/* Walkthrough film, computer page (Z Fold review 3 Dec): the film gets the screen, like the other sections.
+   It may use the whole width, held only so the full frame still fits the screen height; heading and captions sit tight around it. */
+html:not(.rp-phone) .rp-film .rp-wtbox { width: min(100%, calc((100svh - 200px) * 16 / 9)); box-shadow: 0 30px 80px rgba(20,16,14,.35); }
+html:not(.rp-phone) .rp-film .rp-hd + .rp-bd { margin-top: clamp(18px, 3vh, 34px); }
+html:not(.rp-phone) .rp-film .rp-hd .r-acc { margin-top: 4px; }
+html:not(.rp-phone) .rp-film .rp-film-cap { margin-top: clamp(14px, 2vh, 22px); }
+html:not(.rp-phone) .rp-film .rp-film-cap + .rp-film-cap { margin-top: 6px; }
+
+/* ===== Phone hero pass, 3 Dec 2026 (Abhi, from his phone review). Phone only; the computer page is unchanged.
+   SVAM logo centred at the top, The Roots lower and smaller, more air between lines, fact chips on the photo,
+   artist's impression as small plain text bottom right. ===== */
+html.rp-phone .rp-logo { left: 50%; transform: translateX(-50%); align-items: center; }
+html.rp-phone .rp-test { font-size: 9px; line-height: 1.25; letter-spacing: .06em; padding: 4px 8px; max-width: 118px; white-space: normal; border-radius: 10px; top: calc(var(--logo-top) + 8px); }
+html.rp-phone .rp-hero { padding-top: calc(env(safe-area-inset-top, 0px) + 96px); }
+html.rp-phone .rp-hero-logo img { width: clamp(180px, 52vw, 210px); }
+html.rp-phone .rp-hero-txt .r-kick { margin-top: 14px; font-size: 11px; letter-spacing: .12em; gap: .7rem; }
+html.rp-phone .rp-hero-txt .r-h1 { margin-top: 16px; font-size: 28px; font-weight: 200; letter-spacing: .04em; line-height: 1.12; }
+html.rp-phone .rp-hero .rp-price { display: block; width: 100%; margin-top: 18px; padding: 11px 0; font-size: 15px; letter-spacing: .1em; }
+html.rp-phone .rp-hero-media { margin-top: 22px; min-height: max(300px, 44svh); }
+html.rp-phone .rp-hero-pic img { object-position: 50% 82% !important; }
+html.rp-phone .rp-hero-act { bottom: calc(30px + env(safe-area-inset-bottom, 0px)); }
+html.rp-phone .rp-hero-act .r-body { font-size: 12.5px; font-weight: 600; letter-spacing: .03em; line-height: 1.3; text-shadow: 0 1px 8px rgba(12, 9, 7, .55); }
+
+/* the A/B review switch moves to the top left on a phone, so it never covers the centred logo (it is removed once the team picks a layout) */
+html.rp-phone #cab-switch { left: var(--edge) !important; right: auto !important; }
+
+/* fact chips across the top of the hero photo (phone) */
+.rp-chips { display: none; }
+html.rp-phone .rp-chips { position: absolute; z-index: 3; top: 14px; left: 10px; right: 10px; display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+html.rp-phone .rp-chips li { flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px 7px; border: 1px solid rgba(237, 236, 222, .28); border-radius: 10px;
+  background: rgba(24, 20, 17, .66); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ivory); text-align: center; white-space: nowrap; }
+html.rp-phone .rp-chips b { font: 400 14px/1 var(--f-disp); letter-spacing: .01em; }
+html.rp-phone .rp-chips span { font: 600 8px/1 var(--f-small); letter-spacing: .07em; text-transform: uppercase; opacity: .92; }
+
+/* artist's impression: small plain text, bottom right of the photo */
+html.rp-phone .rp-hero-pic .rp-ai { top: auto; left: auto; right: 12px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding: 0; border: 0; background: none; font-size: 8px; letter-spacing: .12em; opacity: .85; }
+
+@media (max-height: 700px) {
+  html.rp-phone .rp-hero { padding-top: calc(env(safe-area-inset-top, 0px) + 84px); }
+  html.rp-phone .rp-hero-txt .r-kick { display: none; }
+  html.rp-phone .rp-hero-txt .r-h1 { margin-top: 10px; font-size: 25px; }
+  html.rp-phone .rp-hero .rp-price { margin-top: 12px; }
+  html.rp-phone .rp-hero-media { margin-top: 14px; }
+}
+
+/* ===== Phone: eight reasons as two accordion screens of four, 3 Dec 2026 (Abhi).
+   Closed row: number, headline, the everyday problem, a plus. Open row: its photo and the answer.
+   One row open at a time, the first on each screen open to start (cards-ab.js runs it on a phone). ===== */
+html.rp-phone .rp-reasons .rp-hd + .rp-bd { margin-top: 14px; }
+html.rp-phone .rp-reasons .rp-bd { justify-content: flex-start; }
+html.rp-phone .rp-acc { display: block; width: 100%; height: auto; max-height: none; flex: none; margin: 0; padding: 0; list-style: none; text-align: left; }
+html.rp-phone .rp-acc .rp-card { display: block; padding: 0; border-top: 1px solid var(--ink-line); }
+html.rp-phone .rp-acc .rp-card:last-child { border-bottom: 1px solid var(--ink-line); }
+html.rp-phone .rp-acc-h { margin: 0; font: inherit; }
+html.rp-phone .rp-acc-btn { width: 100%; min-height: 48px; display: grid; grid-template-columns: 42px minmax(0, 1fr) 30px; align-items: center; column-gap: 10px; padding: 12px 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+html.rp-phone .rp-acc-btn:focus-visible { outline: var(--focus); outline-offset: 2px; }
+html.rp-phone .rp-acc .rp-card-n { font: 200 30px/1 var(--f-disp); letter-spacing: -.01em; color: var(--aqua); align-self: start; padding-top: 2px; }
+html.rp-phone .rp-acc-tx { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+html.rp-phone .rp-acc .rp-card-l { font-size: 12.5px; font-weight: 700; letter-spacing: .16em; color: var(--coral); }
+html.rp-phone .rp-acc .rp-card-pain { font: italic 400 15px/1.35 var(--f-disp); color: var(--ink); }
+html.rp-phone .rp-acc-plus { position: relative; width: 30px; height: 30px; border: 1px solid var(--ink-line); border-radius: 50%; transition: background .35s, border-color .35s; }
+html.rp-phone .rp-acc-plus::before, html.rp-phone .rp-acc-plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 12px; height: 1.5px; margin: -.75px 0 0 -6px; background: var(--ink); border-radius: 1px; transition: transform .45s cubic-bezier(.22, .7, .18, 1), background .35s; }
+html.rp-phone .rp-acc-plus::after { transform: rotate(90deg); }
+html.rp-phone .rp-acc .is-open .rp-acc-plus { background: var(--ink); border-color: var(--ink); }
+html.rp-phone .rp-acc .is-open .rp-acc-plus::before, html.rp-phone .rp-acc .is-open .rp-acc-plus::after { background: var(--ivory); }
+html.rp-phone .rp-acc .is-open .rp-acc-plus::after { transform: rotate(0deg); }
+html.rp-phone .rp-acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s cubic-bezier(.22, .7, .18, 1); }
+html.rp-phone .rp-acc .is-open .rp-acc-body { grid-template-rows: 1fr; }
+html.rp-phone .rp-acc-in { min-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .6s; }
+html.rp-phone .rp-acc .is-open .rp-acc-in { opacity: 1; visibility: visible; transition: opacity .5s .15s, visibility 0s; }
+html.rp-phone .rp-acc .rp-card-f { display: block; height: 168px; min-height: 0; margin: 0; border-radius: 4px; overflow: hidden; }
+html.rp-phone .rp-acc .rp-card-f { clip-path: none !important; }
+html.rp-phone .rp-acc .rp-card-f img { width: 100%; height: 100%; object-fit: cover; transform: none !important; }
+html.rp-phone .rp-reasons .r-h2 { font-size: 28px; }
+html.rp-phone .rp-card-sol { margin: 12px 0 16px; font: 500 17px/1.38 var(--f-disp); color: var(--ink); }
+@media (prefers-reduced-motion: reduce) { html.rp-phone .rp-acc-body, html.rp-phone .rp-acc-in, html.rp-phone .rp-acc-plus::after { transition: none; } }
+@media (max-height: 700px) {
+  html.rp-phone .rp-reasons .r-h2 { font-size: 24px; }
+  html.rp-phone .rp-acc-btn { padding: 8px 0; }
+  html.rp-phone .rp-acc .rp-card-n { font-size: 26px; }
+  html.rp-phone .rp-acc .rp-card-pain { font-size: 14px; }
+  html.rp-phone .rp-acc .rp-card-f { height: 100px; }
+  html.rp-phone .rp-card-sol { margin: 9px 0 11px; font-size: 15px; }
+}
+
+/* ===== Phone: the commute in the layout of Abhi's sample, 3 Dec 2026. Two field cards with icons, a home-to-office
+   route row, the two drive times side by side, and a coral box with the time given back. All in one screen. ===== */
+html.rp-phone .rp-commute { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+html.rp-phone .rp-commute .r-h2 { font-size: 28px; }
+html.rp-phone .rp-commute .rp-intro { margin-top: 6px; font-size: 15px; }
+html.rp-phone .rp-commute .rp-hd + .rp-bd { margin-top: 14px; }
+html.rp-phone .rp-commute .rp-bd { justify-content: flex-start; }
+html.rp-phone .rp-cm-in { gap: 10px; }
+html.rp-phone .rp-commute .rp-f { grid-template-columns: 40px minmax(0, 1fr); column-gap: 12px; row-gap: 6px; align-items: center; padding: 12px; border: 1px solid rgba(97, 84, 76, .12); border-radius: 16px; background: rgba(255, 255, 255, .42); box-shadow: 0 4px 14px rgba(97, 84, 76, .06); }
+html.rp-phone .rp-commute .rp-f > * { grid-column: 2; }
+html.rp-phone .rp-commute .rp-f > .rp-f-ic { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+html.rp-phone .rp-commute .rp-f-work { background: rgba(232, 119, 103, .1); }
+html.rp-phone .rp-f-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: rgba(97, 84, 76, .08); color: var(--ink); }
+html.rp-phone .rp-f-work .rp-f-ic { background: rgba(232, 119, 103, .16); }
+html.rp-phone .rp-commute .rp-f .r-lab { font-size: 12px; letter-spacing: .12em; }
+html.rp-phone .rp-commute .rp-f .rp-in { border-radius: 10px; font-size: 16px; }
+html.rp-phone .rp-commute .rp-f-work select.rp-in { border-color: rgba(232, 119, 103, .75); }
+/* the route: home, dotted line, car, dotted line, The Roots, each icon over its drive time */
+html.rp-phone .rp-cm-route { width: 100%; display: flex; align-items: center; gap: 6px; margin-top: 14px; padding: 0 calc((100% - 56px) / 4 - 20px); color: var(--ink); }
+html.rp-phone .rp-cm-route i { flex: 1 1 0; height: 0; border-top: 2px dotted var(--ink-line); }
+html.rp-phone .rp-cm-dot { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .5); border: 1px solid rgba(97, 84, 76, .12); }
+html.rp-phone .rp-cm-car { flex: none; display: grid; place-items: center; }
+html.rp-phone .rp-commute .rp-cm-out { grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); column-gap: 8px; row-gap: 12px; margin-top: 6px; padding-top: 0; border-top: 0; align-items: center; }
+html.rp-phone .rp-commute .rp-cm-out::before { content: '\2192'; grid-column: 2; grid-row: 1; width: 36px; height: 36px; display: grid; place-items: center; justify-self: center; border-radius: 50%; background: rgba(97, 84, 76, .08); color: var(--ink); font: 400 18px/1 var(--f-disp); }
+html.rp-phone .rp-commute #rpOutHome { grid-column: 1; grid-row: 1; }
+html.rp-phone .rp-commute #rpOutRoots { grid-column: 3; grid-row: 1; }
+html.rp-phone .rp-commute .rp-cm-n { align-items: center; text-align: center; gap: 2px; }
+html.rp-phone .rp-commute .rp-cm-n .r-lab { font-size: 11px; letter-spacing: .14em; }
+html.rp-phone .rp-commute .rp-cm-n .r-num { font-size: 46px; font-weight: 200; }
+html.rp-phone .rp-commute .rp-cm-n .r-num small { font-size: 13px; }
+/* the coral box */
+html.rp-phone .rp-commute .rp-cm-say { grid-column: 1 / -1; grid-row: 2; padding: 12px 16px 14px; border-radius: 18px; background: var(--coral); color: var(--ivory); text-align: center; box-shadow: 0 8px 22px rgba(232, 119, 103, .28); }
+html.rp-phone .rp-commute .rp-cm-say .rp-cm-tb { margin-bottom: 6px; color: var(--ivory); font-size: 11px; letter-spacing: .16em; }
+html.rp-phone .rp-commute .rp-cm-say #rpSay { color: var(--ivory); font-size: 16px; line-height: 1.35; font-weight: 500; }
+html.rp-phone .rp-cm-big, html.rp-phone .rp-cm-each { display: none; }
+html.rp-phone .rp-cm-say.rp-has-back #rpSay { display: none; }
+html.rp-phone .rp-cm-say.rp-has-back .rp-cm-big { display: flex; align-items: center; justify-content: center; gap: 14px; }
+html.rp-phone .rp-cm-say.rp-has-back .rp-cm-each { display: block; margin-top: 4px; font: 400 13px/1.3 var(--f-disp); opacity: .92; }
+html.rp-phone .rp-cm-day { display: flex; align-items: center; gap: 8px; padding-right: 14px; border-right: 1px solid rgba(237, 236, 222, .5); }
+html.rp-phone .rp-cm-day b { font: 600 54px/.9 var(--f-disp); color: #fbf3dc; }
+html.rp-phone .rp-cm-day span, html.rp-phone .rp-cm-yr span { font: 700 13px/1.15 var(--f-small); letter-spacing: .1em; text-transform: uppercase; text-align: left; }
+html.rp-phone .rp-cm-yr { display: flex; align-items: center; gap: 8px; }
+html.rp-phone .rp-cm-yr svg { width: 26px; height: 26px; flex: none; }
+html.rp-phone .rp-cm-yr span { font-size: 11px; font-weight: 600; }
+html.rp-phone .rp-cm-yr b { font-weight: 700; font-size: 14px; }
+html.rp-phone .rp-commute .rp-cm-ft { margin-top: 10px; gap: 0; }
+html.rp-phone .rp-commute .rp-cm-ft .r-sm { font-size: 12px; line-height: 1.35; }
+html.rp-phone .rp-commute .rp-cm-ft .rp-btn { margin-top: 10px; }
+@media (max-height: 700px) {
+  html.rp-phone .rp-commute .r-kick { display: none; }
+  html.rp-phone .rp-commute .r-h2 { margin-top: 0; font-size: 24px; }
+  html.rp-phone .rp-commute .rp-intro { font-size: 14px; }
+  html.rp-phone .rp-commute .rp-hd + .rp-bd { margin-top: 10px; }
+  html.rp-phone .rp-cm-in { gap: 8px; }
+  html.rp-phone .rp-commute .rp-f { padding: 9px 10px; row-gap: 4px; }
+  html.rp-phone .rp-cm-route { display: none; }
+  html.rp-phone .rp-commute .rp-cm-out { margin-top: 10px; row-gap: 10px; }
+  html.rp-phone .rp-commute .rp-cm-n .r-num { font-size: 40px; }
+  html.rp-phone .rp-cm-day b { font-size: 46px; }
+  html.rp-phone .rp-commute .rp-cm-ft { margin-top: 6px; }
+}
+
+/* ===== Phone reasons, pass 2 (3 Dec 2026, Abhi from his phone): the open row ran under the bottom button on mid-height
+   phones, and the point text read too light. Bigger, darker text; the photo shrinks with the phone's height. ===== */
+html.rp-phone .rp-acc .rp-card-l { font-size: 13px; letter-spacing: .14em; }
+html.rp-phone .rp-acc .rp-card-pain { font: 500 16.5px/1.32 var(--f-disp); font-style: normal; color: var(--ink); }
+html.rp-phone .rp-card-sol { font-size: 16.5px; font-weight: 600; line-height: 1.36; margin: 10px 0 12px; }
+html.rp-phone .rp-acc .rp-card-f { height: clamp(76px, calc(100svh - 700px), 150px); }
+@media (max-height: 700px) {
+  html.rp-phone .rp-acc .rp-card-pain { font-size: 15px; }
+  html.rp-phone .rp-card-sol { font-size: 15px; margin: 8px 0 10px; }
+  html.rp-phone .rp-acc .rp-card-l { font-size: 12px; }
+}
+
+/* ===== Phone commute, pass 2 (3 Dec 2026, Abhi): beige page like the others, both field cards the same cream,
+   no car or dotted line between home and The Roots (it read as the distance between them), a plain vertical line
+   between the two drive times instead of the arrow, and no "The commute" line at the top. ===== */
+html.rp-phone .rp-commute { background: var(--ivory); }
+html.rp-phone .rp-commute .r-kick { display: none; }
+html.rp-phone .rp-commute .r-h2 { margin-top: 0; }
+html.rp-phone .rp-commute .rp-f, html.rp-phone .rp-commute .rp-f-work { background: rgba(255, 255, 255, .55); }
+html.rp-phone .rp-f-work .rp-f-ic { background: rgba(97, 84, 76, .08); }
+html.rp-phone .rp-commute .rp-f-work select.rp-in { border-color: var(--ink-line); }
+html.rp-phone .rp-cm-route i, html.rp-phone .rp-cm-car { display: none; }
+html.rp-phone .rp-cm-route { justify-content: space-between; }
+html.rp-phone .rp-commute .rp-cm-out::before { content: ''; width: 1px; height: 64px; border-radius: 0; background: var(--ink-line); align-self: center; }
+
+/* ===== Phone hero, pass 2 (3 Dec 2026, Abhi: "how clear, how crisp, how simple"). Logo, The Roots, place, the line in
+   three lines, the price; then the photo as a rounded card with the four facts in one strip across its top; then the button
+   below the photo. No text on the photo. ===== */
+html.rp-phone .rp-hero { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+html.rp-phone .rp-hero-txt .r-h1 { font-size: 24px; letter-spacing: .03em; line-height: 1.16; text-wrap: balance; }
+html.rp-phone .rp-hero-txt .r-h1 .rp-s { display: block; }
+html.rp-phone .rp-hero .rp-price { margin-top: 14px; padding: 9px 0; font-size: 13.5px; }
+html.rp-phone .rp-hero-media { width: var(--frame); margin-top: 16px; min-height: 0; display: flex; flex-direction: column; }
+html.rp-phone .rp-hero-pic { position: relative; inset: auto; flex: 1 1 auto; min-height: 240px; border-radius: 22px; }
+html.rp-phone .rp-hero-pic::after { display: none; }
+html.rp-phone .rp-hero-pic img { position: absolute; inset: 0; }
+html.rp-phone .rp-hero-act { position: static; margin-top: 14px; gap: 6px; }
+html.rp-phone .rp-hero-act > div { width: 100%; }
+html.rp-phone .rp-hero-act .rp-btn { width: 100%; }
+html.rp-phone .rp-hero-act .r-body { order: 2; font-size: 12.5px; font-weight: 600; text-shadow: none; color: var(--ink-soft); }
+/* the four facts: one quiet strip, thin lines between */
+html.rp-phone .rp-chips { top: 10px; left: 10px; right: 10px; gap: 0; padding: 9px 2px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 14px; background: rgba(245, 243, 232, .72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+html.rp-phone .rp-chips li { flex: 1 1 0; padding: 0 4px; border: 0; border-radius: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; color: var(--ink); white-space: normal; }
+html.rp-phone .rp-chips li + li { border-left: 1px solid rgba(97, 84, 76, .28); }
+html.rp-phone .rp-chips b { font: 500 15px/1.1 var(--f-disp); }
+html.rp-phone .rp-chips span { font: 600 8.5px/1.25 var(--f-small); letter-spacing: .06em; opacity: 1; }
+html.rp-phone .rp-hero-pic .rp-ai { bottom: 8px; }
+@media (max-height: 700px) {
+  html.rp-phone .rp-hero-txt .r-h1 { font-size: 22px; }
+  html.rp-phone .rp-hero-media { margin-top: 12px; }
+  html.rp-phone .rp-hero-pic { min-height: 200px; }
+  html.rp-phone .rp-hero-act { margin-top: 10px; }
+}
+/* hero pass 2 fixes: three lines (You've built a career. / Now make room / for life.), and a filled button now it sits on the page */
+html.rp-phone .rp-hero-txt .r-h1 { font-size: 26px; text-wrap: wrap; }
+html.rp-phone .rp-hero-txt .r-h1 .rp-s + .rp-s { max-width: 10.6em; margin: 0 auto; text-wrap: wrap; }
+html.rp-phone .rp-hero-act .rp-btn { background: var(--ink); border-color: var(--ink); color: var(--ivory); }
+@media (max-height: 700px) { html.rp-phone .rp-hero-txt .r-h1 { font-size: 24px; } }
+
+/* ===== Phone: Step inside, matched to the SVAM mobile site (3 Dec 2026, Abhi): slate page, "floor by floor" in capitals,
+   a 16:9 photo with its level and line, then the cream card with the section drawing and the five levels
+   (bold word, floor name; the one playing in a coral pill). Our own button stays below. ===== */
+html.rp-phone #levels { background: var(--slate); }
+html.rp-phone #levels .r-acc { margin-top: 4px; font: 300 17px/1.2 var(--f-disp); letter-spacing: .14em; text-transform: uppercase; color: var(--ivory); opacity: .8; }
+html.rp-phone #levels .rp-intro { margin-top: 10px; font-size: 15.5px; line-height: 1.45; opacity: .9; }
+html.rp-phone #levels .rp-hd + .rp-bd { margin-top: 14px; }
+html.rp-phone #levels .lvb-pic { aspect-ratio: 16 / 9; height: auto; border-radius: 14px; overflow: hidden; background: #2f373f; }
+html.rp-phone #levels .lvb-f img { width: 100%; height: 100%; object-fit: cover; }
+html.rp-phone #levels .lvb-f figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 2.4rem 14px 13px; background: linear-gradient(rgba(20, 18, 16, 0), rgba(20, 18, 16, .75)); color: #f4f1e8; text-align: left; }
+html.rp-phone #levels .lvb-k { display: block; font: 700 12px/1 var(--f-small); letter-spacing: .14em; text-transform: uppercase; color: #f4f1e8; }
+html.rp-phone #levels .lvb-c { display: block; margin-top: 6px; font: 400 15.5px/1.35 var(--f-disp); color: #f4f1e8; }
+html.rp-phone #levels .lvb-pic .rp-ai { top: auto; left: auto; right: 10px; bottom: auto; top: 10px; padding: 0; border: 0; background: none; font-size: 8px; letter-spacing: .12em; opacity: .8; }
+html.rp-phone #levels .lvb-card { margin-top: 10px; padding: 10px 10px 10px 12px; border-radius: 14px; background: var(--cream, #f0e8c8); background: #f5f1e4; color: var(--ink); display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: center; }
+html.rp-phone #levels .lvb-svg { width: 100%; height: auto; max-height: 200px; }
+html.rp-phone #levels .lvb-svg .fx-shaft { fill: rgba(232, 119, 103, .16); }
+html.rp-phone #levels .lvb-svg .fx-lift { fill: var(--coral); }
+html.rp-phone #levels .lvb[data-lv="0"] .fxb[data-z="0"], html.rp-phone #levels .lvb[data-lv="1"] .fxb[data-z="1"], html.rp-phone #levels .lvb[data-lv="2"] .fxb[data-z="2"], html.rp-phone #levels .lvb[data-lv="3"] .fxb[data-z="3"], html.rp-phone #levels .lvb[data-lv="4"] .fxb[data-z="4"] { fill: rgba(111, 202, 206, .35); }
+html.rp-phone #levels .lvb-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+html.rp-phone #levels .lvb-list button { display: flex; align-items: center; gap: 9px; width: 100%; min-height: 46px; padding: 3px 10px 3px 4px; border: 0; border-radius: 999px; background: none; color: var(--ink); text-align: left; transition: background-color .45s ease, color .45s ease; }
+html.rp-phone #levels .lvb-n { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; font: 500 15px/1 var(--f-disp); letter-spacing: 0; background: none; transition: background-color .45s ease, color .45s ease; }
+html.rp-phone #levels .lvb-t { min-width: 0; font: inherit; letter-spacing: 0; text-transform: none; }
+html.rp-phone #levels .lvb-t b { display: block; font: 700 12.5px/1.1 var(--f-small); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+html.rp-phone #levels .lvb-t small { display: block; margin-top: 3px; font: 400 15px/1.15 var(--f-disp); white-space: nowrap; }
+html.rp-phone #levels .lvb-list button[aria-selected=true] { background: var(--coral); color: #fff; }
+html.rp-phone #levels .lvb-list button[aria-selected=true] .lvb-n { background: #fff; color: var(--coral); border-color: #fff; }
+html.rp-phone #levels .rp-lv-cta { margin-top: 14px; }
+@media (max-height: 700px) {
+  html.rp-phone #levels .rp-intro { font-size: 14px; margin-top: 6px; }
+  html.rp-phone #levels .lvb-list button { min-height: 40px; }
+  html.rp-phone #levels .lvb-n { width: 28px; height: 28px; font-size: 13px; }
+  html.rp-phone #levels .lvb-svg { max-height: 160px; }
+  html.rp-phone #levels .rp-lv-cta { margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { html.rp-phone #levels .lvb-list button, html.rp-phone #levels .lvb-n { transition: none; } }
+@media (max-height: 700px) {
+  html.rp-phone #levels .r-kick { display: none; }
+  html.rp-phone #levels .r-h2 { margin-top: 0; }
+  html.rp-phone #levels .lvb-pic { aspect-ratio: 2 / 1; }
+}
+
+/* ===== Phone reasons, pass 3 (3 Dec 2026, Abhi): the open photo and its answer start where the point's text starts
+   (after the number), with the same gap on the right, so label, line, photo and answer sit on one left edge. ===== */
+html.rp-phone .rp-acc-in { padding: 0 52px; }
+html.rp-phone .rp-acc .rp-card-f { border-radius: 6px; }
+html.rp-phone .rp-acc .rp-card-f { height: clamp(72px, calc(100svh - 730px), 128px); }
+@media (min-height: 701px) and (max-height: 830px) {
+  html.rp-phone .rp-reasons .r-h2 { font-size: 25px; }
+  html.rp-phone .rp-acc-btn { padding: 8px 0; }
+  html.rp-phone .rp-acc .rp-card-n { font-size: 27px; }
+  html.rp-phone .rp-acc .rp-card-l { font-size: 12.5px; }
+  html.rp-phone .rp-acc .rp-card-pain { font-size: 15.5px; }
+  html.rp-phone .rp-card-sol { font-size: 15.5px; margin: 8px 0 10px; }
+}
+
+/* ===== phone pass 4 (Abhi, 3 Dec 2026): logo band, more room under the logo, gallery, walkthrough, About us ===== */
+/* a soft band behind the fixed logo, in the colour of the section under it (rp/phone.js), so text slides behind it */
+html.rp-phone .rp-topband { position: fixed; z-index: 330; left: 0; right: 0; top: 0; height: calc(var(--logo-top) + 88px); pointer-events: none; background-color: var(--ivory);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 72%, transparent 100%); transition: background-color .4s var(--ez); }
+html.rp-phone body.rp-at-foot .rp-topband { opacity: 0; }
+/* a little more air between the logo and every title */
+html.rp-phone { --pad-top: calc(env(safe-area-inset-top, 0px) + 94px); }
+@media (max-height: 700px) { html.rp-phone { --pad-top: calc(env(safe-area-inset-top, 0px) + 86px); } }
+
+/* the reasons photo takes the room the phone has (height set by rp/phone.js) */
+html.rp-phone .rp-acc .rp-card-f { height: var(--acc-ph, clamp(72px, calc(100svh - 730px), 128px)); }
+
+/* the commute: the comparison line runs up to the top of the two icons */
+html.rp-phone .rp-cm-route { position: relative; }
+html.rp-phone .rp-cm-route::after { content: ''; position: absolute; left: 50%; top: 0; bottom: -14px; width: 1px; background: var(--ink-line); }
+html.rp-phone .rp-commute .rp-cm-out::before { height: auto; align-self: stretch; }
+
+/* the gallery: one picture at a time, the title on two lines, small print kept small */
+html.rp-phone .rp-gal .r-h2 { font-size: 26px; }
+html.rp-phone .rp-gal .r-h2 .rp-ln { display: block; }
+html.rp-phone .rp-gal .rp-gtabs-w { margin-top: 8px; }
+html.rp-phone .rp-gal .rp-gnote { margin: 0; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+html.rp-phone .rp-gal .rs-track.land { grid-template-rows: minmax(0, 1fr); }
+html.rp-phone .rp-gal .rs-strip { margin-top: 12px; }
+html.rp-phone .rp-gal .rg .rp-ai { top: 10px; left: 10px; padding: 3px 8px; font-size: 8px; letter-spacing: .12em; }
+html.rp-phone .rp-gal .rs-pg { margin-top: 12px; gap: 18px; }
+html.rp-phone .rp-gal .rs-pb { width: 38px; height: 38px; border-width: 1px; }
+html.rp-phone .rp-gal .rs-pb svg { width: 13px; height: 13px; }
+html.rp-phone .rp-gal .rs-pn { font-size: 14px; }
+html.rp-phone .rp-gal .rp-gal-cta { margin-top: 12px; }
+html.rp-phone .rp-gal .rp-gal-cta .r-st { font-size: 15px; line-height: 1.3; }
+
+/* the walkthrough, as on the SVAM mobile site: film near the top, the story card and the button at the foot */
+html.rp-phone #walkthrough .r-acc { margin-top: 4px; font: 300 17px/1.2 var(--f-disp); letter-spacing: .14em; text-transform: uppercase; color: var(--ivory); opacity: .8; }
+html.rp-phone #walkthrough .rp-bd, html.rp-phone #about .rp-bd { flex: 1 1 auto; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
+html.rp-phone #walkthrough .rp-wtbox { margin-top: 18px; border-radius: 14px; }
+html.rp-phone #walkthrough .rp-wtcard .rp-ai { top: 10px; left: 10px; padding: 3px 8px; font-size: 8px; letter-spacing: .12em; }
+html.rp-phone #walkthrough .rp-wtl { bottom: 14px; font-size: 12px; letter-spacing: .18em; }
+html.rp-phone .rp-xp { margin-top: auto; display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 10px 12px 10px 10px; border-radius: 999px; background: var(--ivory); color: var(--ink); text-decoration: none; text-align: left; }
+html.rp-phone .rp-xp:focus-visible { outline: var(--focus); outline-offset: 3px; }
+html.rp-phone .rp-xp-i { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
+html.rp-phone .rp-xp-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html.rp-phone .rp-xp-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html.rp-phone .rp-xp-t b { font: 400 16px/1.2 var(--f-disp); letter-spacing: .06em; text-transform: uppercase; }
+html.rp-phone .rp-xp-t small { font: italic 400 15px/1.3 var(--f-disp); opacity: .8; }
+html.rp-phone .rp-xp-a { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(97, 84, 76, .45); }
+html.rp-phone .rp-xp-a svg { width: 20px; height: 20px; }
+html.rp-phone #walkthrough .rp-wt-cta { margin-top: 14px; width: 100%; }
+
+/* About us: four number boxes, then the three proofs as an accordion like the reasons */
+html.rp-phone #about .rp-ab-box { width: 100%; margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+html.rp-phone #about .rp-ab-box li { min-height: 88px; padding: 14px 16px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 6px; border-radius: 16px; background: rgba(255, 255, 255, .55); text-align: left; }
+html.rp-phone #about .rp-ab-box .r-num { font: 200 34px/1 var(--f-disp); letter-spacing: -.01em; color: var(--ink); }
+html.rp-phone #about .rp-ab-box .r-lab { font-size: 11px; letter-spacing: .14em; line-height: 1.3; color: var(--ink-soft); }
+html.rp-phone .rp-ab-acc { margin-top: 18px; }
+html.rp-phone .rp-ab-acc > li { border-top: 1px solid var(--ink-line); }
+html.rp-phone .rp-ab-acc > li:last-child { border-bottom: 1px solid var(--ink-line); }
+html.rp-phone .rp-ab-ic { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+html.rp-phone .rp-ab-ic img { width: 100%; height: 100%; object-fit: cover; }
+html.rp-phone .rp-ab-seal { width: 100%; height: 100%; display: grid; place-items: center; background: var(--coral); color: #fff; font: 700 9px/1 var(--f-small); letter-spacing: .06em; }
+html.rp-phone .rp-ab-t { font: 500 16.5px/1.3 var(--f-disp); color: var(--ink); }
+html.rp-phone .rp-ab-s { margin: 0 0 14px; font: 400 15.5px/1.45 var(--f-disp); color: var(--ink-soft); }
+html.rp-phone .rp-ab-s .rp-nw { display: block; font-size: 13px; letter-spacing: .02em; color: var(--ink); }
+html.rp-phone #about .rp-ab-cta { margin-top: auto; padding-top: 16px; width: 100%; }
+
+/* short phones (SE and similar) */
+@media (max-height: 700px) {
+  html.rp-phone .rp-gal .r-kick, html.rp-phone #walkthrough .r-kick { display: none; }
+  html.rp-phone #about .rp-ab-box li { min-height: 74px; padding: 10px 14px; }
+  html.rp-phone #about .rp-ab-box .r-num { font-size: 30px; }
+  html.rp-phone .rp-ab-acc, html.rp-phone #about .rp-ab-box { margin-top: 12px; }
+  html.rp-phone .rp-xp { min-height: 66px; }
+  html.rp-phone .rp-xp-i { width: 48px; height: 48px; }
+}
+
+/* the footer, trimmed to Abhi's marks (3 Dec 2026): logo, Visit, the bottom line */
+.rp-foot2 { text-align: left; padding: 40px var(--edge) calc(24px + env(safe-area-inset-bottom, 0px)) !important; }
+.rp-ft-wm { display: block; width: 132px; height: auto; }
+.rp-ft-by { margin-top: 14px; font-size: 12px; letter-spacing: .3em; color: var(--ivory); }
+.rp-ft-by span { color: var(--coral); }
+.rp-ft-visit { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--ivory-line); }
+.rp-ft-h { font-size: 12px; letter-spacing: .3em; color: var(--aqua); }
+.rp-ft-visit ul { list-style: none; margin: 10px 0 0; padding: 0; }
+.rp-ft-a { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ivory); font: 400 18px/1.3 var(--f-disp); text-decoration: none; cursor: pointer; }
+.rp-ft-rera { margin-top: 20px; font-size: 12px; opacity: .65; }
+.rp-ft-legal { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--ivory-line); display: flex; flex-direction: column; gap: 12px; font: 400 13px/1.4 var(--f-disp); color: var(--ivory-soft); }
+.rp-ft-links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 20px; }
+.rp-ft-links a, .rp-ft-pp summary { color: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rp-ft-pp summary { list-style: none; }
+.rp-ft-pp summary::-webkit-details-marker { display: none; }
+.rp-ft-pp[open] { flex-basis: 100%; }
+.rp-ft-pp p { margin-top: 8px; font-size: 12px; opacity: .8; }
+@media (max-height: 700px) { html.rp-phone .rp-gal .rs-strip { min-height: 200px; } }
+@media (max-height: 700px) { html.rp-phone .rp-faq .r-kick { display: none; } }
+/* Step inside on mid-height phones: the extra room under the logo comes out of the photo and the kicker */
+@media (min-height: 701px) and (max-height: 820px) {
+  html.rp-phone #levels .r-kick { display: none; }
+  html.rp-phone #levels .lvb-pic { aspect-ratio: 2 / 1; }
+}
+@media (min-height: 701px) and (max-height: 780px) {
+  html.rp-phone .rp-commute .r-h2 { font-size: 25px; }
+  html.rp-phone .rp-cm-route { margin-top: 8px; }
+  html.rp-phone #levels .lvb-pic { aspect-ratio: 2.3 / 1; }
+}
+
+/* ===== Phone pass 5, 3 Dec 2026 (Abhi): bigger reason titles, smaller gaps between sections, svamrealty.com's gentle snap ===== */
+/* the reason title (TIME, AIRPORT...) a little bigger than the line under it */
+html.rp-phone .rp-acc .rp-card-l { font-size: 17px; letter-spacing: .1em; }
+@media (min-height: 701px) and (max-height: 830px) { html.rp-phone .rp-acc .rp-card-l { font-size: 16.5px; } }
+@media (max-height: 700px) { html.rp-phone .rp-acc .rp-card-l { font-size: 15.5px; } }
+/* less empty space where one section meets the next: a tighter top (still clear of the logo) and bottom */
+html.rp-phone { --pad-top: calc(env(safe-area-inset-top, 0px) + 86px); --pad-bot: 20px; --bot: calc(68px + env(safe-area-inset-bottom, 0px)); }
+@media (max-height: 700px) { html.rp-phone { --pad-top: calc(env(safe-area-inset-top, 0px) + 80px); } }
+/* the browser's own soft snap, as on the svamrealty.com phone site: it lands a section only when the page stops close to it */
+html.rp-phone { scroll-snap-type: y proximity; }
+html.rp-phone.rp-nosnap, html.rp-phone.rp-locked { scroll-snap-type: none; }
+html.rp-phone [data-screen] { scroll-snap-align: start; scroll-snap-stop: normal; }
+html.rp-phone .rp-foot { scroll-snap-align: end; }
+
+/* ===== Phone pass 6, 3 Dec 2026 (Abhi): walkthrough film bigger, site visit title, FAQ header, full-screen sections, thank you + footer on one screen ===== */
+/* every section is as tall as the screen with the browser bar hidden (100lvh); the content still sits in the part you see with the bar showing (100svh),
+   so the next section never peeks in at the bottom */
+html.rp-phone [data-screen] { min-height: 100lvh; }
+html.rp-phone .rp-scr { padding-bottom: calc(var(--bot) + 100lvh - 100svh); }
+html.rp-phone .rp-scr.rp-own-cta { padding-bottom: calc(var(--pad-bot) + 100lvh - 100svh); }
+html.rp-phone .rp-scr.rp-hero, html.rp-phone .rp-scr.rp-commute { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px) + 100lvh - 100svh); }
+html.rp-phone .rp-last { padding-bottom: 0; }
+
+/* walkthrough: the film grows into the space (up to 4:3), the story card and the button follow right under it */
+html.rp-phone #walkthrough .rp-bd { justify-content: flex-start; }
+html.rp-phone #walkthrough .rp-wtbox { flex: none; aspect-ratio: 3 / 2; }
+html.rp-phone #walkthrough .rp-xp { margin-top: auto; }
+html.rp-phone #walkthrough .rp-wt-cta { margin-top: 40px; margin-bottom: auto; }
+
+/* site visit: the title on two lines, the closing line smaller and centred */
+html.rp-phone .rp-steps .rp-vs-end { font-size: 17px; text-align: center; align-self: center; }
+
+/* FAQ: the header a little lower (clear of "by SRKP Group"), the questions closer under it */
+html.rp-phone .rp-faq .rp-hd { margin-top: 18px; }
+html.rp-phone .rp-faq .rp-bd { justify-content: flex-start; margin-top: 22px; }
+
+/* thank you: the name on one line, the booking on the next with the day and time in bold */
+html.rp-phone .rp-thanks .rp-th-hi, html.rp-phone .rp-thanks .rp-th-when { display: block; }
+html.rp-phone .rp-thanks .rp-th-when { margin-top: 6px; }
+.rp-thanks .rp-th-when b { font-weight: 600; }
+html.rp-phone .rp-thanks .rp-th-nlp, html.rp-phone .rp-thanks .rp-testnote { display: none; }
+
+/* the footer, centred, and tight enough to share one screen with the thank you */
+html.rp-phone .rp-foot2 { text-align: center; align-items: center; padding: 26px var(--edge) calc(18px + env(safe-area-inset-bottom, 0px)) !important; }
+html.rp-phone .rp-foot2 .rp-ft-wm { width: 112px; margin: 0 auto; }
+html.rp-phone .rp-foot2 .rp-ft-by { margin-top: 10px; }
+html.rp-phone .rp-foot2 .rp-ft-visit { width: 100%; margin-top: 18px; padding-top: 16px; }
+html.rp-phone .rp-foot2 .rp-ft-visit ul { margin-top: 4px; display: flex; flex-direction: column; align-items: center; }
+html.rp-phone .rp-foot2 .rp-ft-wa b { margin-left: 8px; font-weight: 400; color: var(--aqua); }
+html.rp-phone .rp-foot2 .rp-ft-rera { margin-top: 12px; }
+html.rp-phone .rp-foot2 .rp-ft-legal { width: 100%; margin-top: 12px; padding-top: 14px; align-items: center; gap: 8px; }
+html.rp-phone .rp-foot2 .rp-ft-links { justify-content: center; }
+/* once the visit is booked, the "leave your number" line has done its job: the thank you and the footer share one screen */
+html.rp-phone .rp-last:has(.rp-thanks:not([hidden])) .rp-intro { display: none; }
+@media (max-height: 760px) { html.rp-phone .rp-last:has(.rp-thanks:not([hidden])) .r-kick { display: none; } }
+html.rp-phone .rp-foot2 { margin-top: 18px; padding-top: 20px !important; }
+html.rp-phone .rp-foot2 .rp-ft-wm { width: 100px; }
+html.rp-phone .rp-foot2 .rp-ft-visit { margin-top: 14px; padding-top: 12px; }
+html.rp-phone .rp-foot2 .rp-ft-a { min-height: 42px; }
+html.rp-phone .rp-foot2 .rp-ft-legal { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 18px; }
+html.rp-phone .rp-foot2 .rp-ft-links { display: contents; }
+html.rp-phone .rp-foot2 .rp-ft-pp[open] { order: 9; }
+@media (max-height: 830px) {
+  html.rp-phone .rp-last:has(.rp-thanks:not([hidden])) .r-h2 { font-size: 26px; }
+  html.rp-phone .rp-last:has(.rp-thanks:not([hidden])) #rpVisitBox { margin-top: 12px; padding-top: 18px; padding-bottom: 18px; }
+  html.rp-phone .rp-last .rp-thanks .rp-st { font-size: 20px; }
+  html.rp-phone .rp-foot2 { margin-top: 12px; }
+  html.rp-phone .rp-foot2 .rp-ft-wm { width: 86px; }
+  html.rp-phone .rp-foot2 .rp-ft-a { min-height: 40px; }
+  html.rp-phone .rp-foot2 .rp-ft-rera { font-size: 11px; }
+}
+@media (max-height: 720px) {
+  html.rp-phone .rp-last:has(.rp-thanks:not([hidden])) .r-h2 { font-size: 23px; }
+  html.rp-phone .rp-last .rp-thanks .rp-st { font-size: 19px; }
+  html.rp-phone .rp-foot2 .rp-ft-by { margin-top: 6px; }
+  html.rp-phone .rp-foot2 .rp-ft-visit { margin-top: 10px; padding-top: 8px; }
+  html.rp-phone .rp-foot2 .rp-ft-legal { margin-top: 8px; padding-top: 10px; }
+}
+html.rp-phone .rp-steps .r-h2 .rp-ln { display: block; }
+html.rp-phone .rp-steps .r-h2 { font-size: 27px; }
+/* footer: WhatsApp and the phone number on one line, as on svamrealty.com (WhatsApp opens 90085 68580, the number dials 9900 211 233) */
+html.rp-phone .rp-foot2 .rp-ft-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+html.rp-phone .rp-foot2 .rp-ft-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--aqua); }
+
+/* Pass 7, 3 Dec 2026 (Abhi): free scrolling. The browser's own snap pulled from too far away, so it is off on the phone;
+   rp.js only eases the page onto a section when it comes to rest within 10% of a screen of a section's start or end */
+html.rp-phone, html.rp-phone.rp-nosnap { scroll-snap-type: none; }
+html.rp-phone [data-screen], html.rp-phone .rp-foot { scroll-snap-align: none; }
+
+/* Pass 8, 3 Dec 2026 (Abhi): a thin upright line between WhatsApp and the number, a call icon before the number,
+   and the bottom row as two aligned columns (left items start together, right items end together) with a dot between */
+html.rp-phone .rp-foot2 .rp-ft-bar { width: 1px; height: 22px; background: var(--ivory-line); }
+html.rp-phone .rp-foot2 .rp-ft-tel { gap: 8px; }
+html.rp-phone .rp-foot2 .rp-ft-tel svg { width: 18px; height: 18px; flex: none; color: var(--aqua); }
+html.rp-phone .rp-foot2 .rp-ft-legal { display: grid; grid-template-columns: max-content 22px max-content; justify-content: center; align-items: center; row-gap: 6px; column-gap: 0; text-align: left; }
+html.rp-phone .rp-foot2 .rp-ft-legal > :nth-child(3n+1) { justify-self: start; }
+html.rp-phone .rp-foot2 .rp-ft-legal > :nth-child(3n) { justify-self: end; }
+html.rp-phone .rp-foot2 .rp-ft-sep { justify-self: center; width: 3px; height: 3px; border-radius: 50%; background: var(--ivory-soft); }
+html.rp-phone .rp-foot2 .rp-ft-legal a, html.rp-phone .rp-foot2 .rp-ft-pp summary { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+html.rp-phone .rp-foot2 .rp-ft-pp { align-self: start; }
+html.rp-phone .rp-foot2 .rp-ft-pp[open] .rp-ft-sep { display: none; }
+html.rp-phone .rp-foot2 .rp-ft-pp p { width: 0; min-width: 100%; }
+html.rp-phone .rp-foot2 .rp-ft-pp[open] { order: 0; }
+html.rp-phone .rp-foot2 .rp-ft-legal { align-items: start; line-height: 20px; }
+html.rp-phone .rp-foot2 .rp-ft-sep { margin-top: 9px; }
+
+/* Pass 9, 3 Dec 2026 (Abhi): the SVAM letters in the top logo a little bolder (a thin outline in their own colour thickens each stroke),
+   "by SRKP Group" a little lighter, so SVAM leads and both stay readable */
+html.rp-phone .rp-logo-svg path[style*="lg-fg"] { stroke: var(--lg-fg); stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+html.rp-phone .rp-byl { font-weight: 500; letter-spacing: .18em; }
+/* the thank-you's "Change the day or time" link (Abhi, 3 Dec 2026) */
+.rp-thanks .rp-rebook { align-self: flex-start; padding: 0; text-decoration: underline; text-underline-offset: 3px; }
+.rp-thanks .rp-rebook[hidden] { display: none; }
+html.rp-phone .rp-thanks .rp-rebook { min-height: 32px; margin-top: -6px; font-size: 16px; }
+@media (max-height: 830px) { html.rp-phone .rp-last .rp-thanks { gap: 10px; } }
+@media (max-height: 720px) {
+  html.rp-phone .rp-last:has(.rp-thanks:not([hidden])) #rpVisitBox { padding-top: 14px; padding-bottom: 12px; }
+  html.rp-phone .rp-foot2 .rp-ft-a { min-height: 36px; }
+  html.rp-phone .rp-foot2 { padding-top: 14px !important; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.rp-phone .rp-foot2 .rp-ft-rera { margin-top: 6px; }
+}
+@media (min-height: 721px) and (max-height: 780px) {
+  html.rp-phone .rp-last:has(.rp-thanks:not([hidden])) #rpVisitBox { padding-top: 14px; padding-bottom: 12px; }
+  html.rp-phone .rp-foot2 .rp-ft-a { min-height: 36px; }
+  html.rp-phone .rp-foot2 { padding-top: 14px !important; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+  html.rp-phone .rp-foot2 .rp-ft-visit { margin-top: 10px; padding-top: 8px; }
+  html.rp-phone .rp-foot2 .rp-ft-legal { margin-top: 8px; padding-top: 10px; }
+  html.rp-phone .rp-foot2 .rp-ft-rera { margin-top: 6px; }
+}
+
+/* Pass 11, 3 Dec 2026 (Abhi): on the phone the booking form is part of the page, not a box with its own scroll,
+   so a swipe that starts on the form scrolls the page like anywhere else */
+html.rp-phone .rp-visit-in.rp-inline { max-height: none; overflow: visible; overscroll-behavior: auto; }
+
+/* ===================== DESKTOP PASS 1 (3 Dec 2026, Abhi) ===================== START
+   The computer page (index) now carries the phone page's sections and words, laid out for a wide screen
+   (placement after svamrealty.com's desktop pages: a centred title, then a wide split of picture and words).
+   Every rule here is scoped html:not(.rp-phone), so phone.html is untouched. Behaviour: rp/desk.js. */
+
+/* hero: the phone's four facts as one quiet strip across the top of the photo */
+html:not(.rp-phone) .rp-chips { position: absolute; z-index: 3; top: 18px; left: 50%; transform: translateX(-50%); width: min(720px, 56%); display: flex; margin: 0; padding: 12px 6px; list-style: none;
+  border: 1px solid rgba(255, 255, 255, .5); border-radius: 16px; background: rgba(245, 243, 232, .76); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--ink); }
+html:not(.rp-phone) .rp-chips li { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 0 8px; text-align: center; }
+html:not(.rp-phone) .rp-chips li + li { border-left: 1px solid rgba(97, 84, 76, .28); }
+html:not(.rp-phone) .rp-chips b { font: 500 clamp(17px, calc(21 * var(--u)), 22px)/1.1 var(--f-disp); letter-spacing: .01em; white-space: nowrap; }
+html:not(.rp-phone) .rp-chips span { font: 600 10.5px/1.25 var(--f-small); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+
+/* the eight reasons: rows on the left (number, title in coral, the everyday problem, a plus); the open row's answer under it
+   and its photo filling the right half. One row open at a time, the first to start (rp/desk.js). Two screens of four, as on the phone. */
+html:not(.rp-phone) .rp-reasons .rp-bd { justify-content: center; }
+html:not(.rp-phone) .rp-reasons .rp-acc { position: relative; display: block; width: min(var(--frame), 1320px); max-width: 100%; flex: none; min-height: clamp(340px, 50svh, 500px); margin: 0 auto;
+  padding: 0 calc(50% + var(--gap) / 2) 0 0; border-bottom: 0; text-align: left; grid-template-columns: none; }
+html:not(.rp-phone) .rp-reasons .rp-acc > .rp-card { position: static; display: block; padding: 0; border-top: 1px solid var(--ink-line); }
+html:not(.rp-phone) .rp-reasons .rp-acc > .rp-card:last-child { border-bottom: 1px solid var(--ink-line); }
+html:not(.rp-phone) .rp-acc-h { margin: 0; font: inherit; }
+html:not(.rp-phone) .rp-reasons .rp-acc-btn { width: 100%; min-height: 64px; display: grid; grid-template-columns: 56px minmax(0, 1fr) 36px; align-items: center; column-gap: 14px; padding: clamp(12px, 1.9svh, 18px) 0;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+html:not(.rp-phone) .rp-reasons .rp-acc-btn:focus-visible { outline: var(--focus); outline-offset: 2px; }
+html:not(.rp-phone) .rp-reasons .rp-card-n { align-self: start; padding-top: 2px; font: 200 clamp(32px, calc(40 * var(--u)), 42px)/1 var(--f-disp); color: var(--aqua); }
+html:not(.rp-phone) .rp-acc-tx { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+html:not(.rp-phone) .rp-reasons .rp-card-l { font-size: clamp(15px, calc(18 * var(--u)), 19px); font-weight: 700; letter-spacing: .1em; color: var(--coral); }
+html:not(.rp-phone) .rp-reasons .rp-card-pain { font: 500 clamp(18px, calc(22 * var(--u)), 23px)/1.32 var(--f-disp); color: var(--ink); }
+html:not(.rp-phone) .rp-reasons .rp-acc-plus { position: relative; width: 36px; height: 36px; border: 1px solid var(--ink-line); border-radius: 50%; transition: background .35s, border-color .35s; }
+html:not(.rp-phone) .rp-reasons .rp-acc-plus::before, html:not(.rp-phone) .rp-reasons .rp-acc-plus::after { content: ''; position: absolute; left: 50%; top: 50%; width: 13px; height: 1.5px; margin: -.75px 0 0 -6.5px;
+  background: var(--ink); border-radius: 1px; transition: transform .45s cubic-bezier(.22, .7, .18, 1), background .35s; }
+html:not(.rp-phone) .rp-reasons .rp-acc-plus::after { transform: rotate(90deg); }
+html:not(.rp-phone) .rp-reasons .rp-acc-btn:hover .rp-acc-plus { border-color: var(--ink); }
+html:not(.rp-phone) .rp-reasons .is-open .rp-acc-plus { background: var(--ink); border-color: var(--ink); }
+html:not(.rp-phone) .rp-reasons .is-open .rp-acc-plus::before, html:not(.rp-phone) .rp-reasons .is-open .rp-acc-plus::after { background: var(--ivory); }
+html:not(.rp-phone) .rp-reasons .is-open .rp-acc-plus::after { transform: rotate(0deg); }
+html:not(.rp-phone) .rp-reasons .rp-acc-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s cubic-bezier(.22, .7, .18, 1); }
+html:not(.rp-phone) .rp-reasons .is-open .rp-acc-body { grid-template-rows: 1fr; }
+html:not(.rp-phone) .rp-reasons .rp-acc-in { min-height: 0; overflow: hidden; padding: 0 50px 0 70px; opacity: 0; visibility: hidden; transition: opacity .35s, visibility 0s .6s; }
+html:not(.rp-phone) .rp-reasons .is-open .rp-acc-in { opacity: 1; visibility: visible; transition: opacity .6s .1s, visibility 0s; }
+/* the rows fade in without rising: a rise (transform) on a row would make that row the photo's frame for a moment,
+   so the photo would show small beside row 1 and then jump to the right half */
+html:not(.rp-phone) .rp-reasons .rp-acc > .rp-card { transform: none !important; }
+/* the open row's photo: the right half of the list, its full height (it cross-fades as the rows change) */
+html:not(.rp-phone) .rp-reasons .rp-acc .rp-card-f { position: absolute; top: 0; right: 0; bottom: 0; width: calc(50% - var(--gap) / 2); height: auto; min-height: 0; margin: 0; border-radius: var(--r-photo); }
+html:not(.rp-phone) .rp-card-sol { margin: 0 0 clamp(14px, 2.2svh, 22px); font: 400 clamp(17px, calc(20 * var(--u)), 21px)/1.45 var(--f-disp); color: var(--ink-soft); max-width: 34em; }
+@media (prefers-reduced-motion: reduce) { html:not(.rp-phone) .rp-reasons .rp-acc-body, html:not(.rp-phone) .rp-reasons .rp-acc-in, html:not(.rp-phone) .rp-reasons .rp-acc-plus::after { transition: none; } }
+
+/* the commute: the two field cards (as on the phone) beside the map; under them the two drive times with their icons,
+   and the coral box with the time given back beside them. No "The commute" line at the top (as on the phone). */
+html:not(.rp-phone) .rp-commute { background: var(--ivory); padding-bottom: var(--pad-bot); }
+html:not(.rp-phone) .rp-commute .r-kick { display: none; }
+html:not(.rp-phone) .rp-commute .r-h2 { margin-top: 0; }
+html:not(.rp-phone) .rp-commute .rp-bd { display: grid; width: min(100%, 1240px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.5fr); grid-template-rows: auto auto auto auto; align-content: center; row-gap: 0; text-align: left; }
+html:not(.rp-phone) .rp-commute .rp-cm, html:not(.rp-phone) .rp-commute .rp-cm-out { display: contents; }
+html:not(.rp-phone) .rp-commute .rp-cm-in { grid-column: 1 / 3; grid-row: 1; gap: 12px; justify-content: flex-start; }
+html:not(.rp-phone) .rp-commute .rp-mapbox { grid-column: 3; grid-row: 1; margin-left: var(--gap); min-height: clamp(200px, 26svh, 300px); border-radius: 16px; }
+html:not(.rp-phone) .rp-commute .rp-f { grid-template-columns: 44px minmax(0, 1fr); column-gap: 14px; row-gap: 6px; align-items: center; padding: 14px; border: 1px solid rgba(97, 84, 76, .12); border-radius: 16px;
+  background: rgba(255, 255, 255, .55); box-shadow: 0 4px 14px rgba(97, 84, 76, .06); }
+html:not(.rp-phone) .rp-commute .rp-f > * { grid-column: 2; }
+html:not(.rp-phone) .rp-commute .rp-f > .rp-f-ic { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+html:not(.rp-phone) .rp-f-ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: rgba(97, 84, 76, .08); color: var(--ink); }
+html:not(.rp-phone) .rp-commute .rp-f .r-lab { font-size: 13px; letter-spacing: .12em; }
+html:not(.rp-phone) .rp-commute .rp-f .rp-in { border-radius: 10px; }
+/* home and The Roots, each icon over its drive time, a thin line between the two */
+html:not(.rp-phone) .rp-cm-route { grid-column: 1 / 3; grid-row: 2; position: relative; display: flex; align-items: center; justify-content: space-around; margin-top: clamp(14px, 2.4svh, 24px); color: var(--ink); }
+html:not(.rp-phone) .rp-cm-route i, html:not(.rp-phone) .rp-cm-car { display: none; }
+html:not(.rp-phone) .rp-cm-dot { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .55); border: 1px solid rgba(97, 84, 76, .12); }
+html:not(.rp-phone) .rp-cm-route::after { content: ''; position: absolute; left: 50%; top: 0; height: calc(100% + 8px + clamp(70px, 10svh, 96px)); width: 1px; background: var(--ink-line); }
+html:not(.rp-phone) .rp-commute #rpOutHome { grid-column: 1; grid-row: 3; }
+html:not(.rp-phone) .rp-commute #rpOutRoots { grid-column: 2; grid-row: 3; }
+html:not(.rp-phone) .rp-commute .rp-cm-n { align-items: center; text-align: center; gap: 2px; margin-top: 8px; }
+html:not(.rp-phone) .rp-commute .rp-cm-n .r-lab { font-size: 12px; letter-spacing: .14em; }
+html:not(.rp-phone) .rp-commute .rp-cm-n .r-num { font-size: clamp(46px, calc(60 * var(--u)), 64px); font-weight: 200; }
+html:not(.rp-phone) .rp-commute .rp-cm-n .r-num small { font-size: 14px; }
+/* the coral box */
+html:not(.rp-phone) .rp-commute .rp-cm-say { grid-column: 3; grid-row: 2 / 4; margin: clamp(14px, 2.4svh, 24px) 0 0 var(--gap); align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 16px 24px; border-radius: 18px; background: var(--coral); color: var(--ivory); text-align: center; box-shadow: 0 8px 22px rgba(232, 119, 103, .28); }
+html:not(.rp-phone) .rp-commute .rp-cm-say .rp-cm-tb { margin-bottom: 8px; color: var(--ivory); font-size: 12px; letter-spacing: .16em; }
+html:not(.rp-phone) .rp-commute .rp-cm-say #rpSay { color: var(--ivory); font-size: clamp(18px, calc(22 * var(--u)), 23px); line-height: 1.35; font-weight: 500; }
+html:not(.rp-phone) .rp-cm-big, html:not(.rp-phone) .rp-cm-each { display: none; margin: 0; }
+html:not(.rp-phone) .rp-cm-say.rp-has-back #rpSay { display: none; }
+html:not(.rp-phone) .rp-cm-say.rp-has-back .rp-cm-big { display: flex; align-items: center; justify-content: center; gap: 22px; }
+html:not(.rp-phone) .rp-cm-say.rp-has-back .rp-cm-each { display: block; margin-top: 6px; font: 400 15px/1.3 var(--f-disp); opacity: .92; }
+html:not(.rp-phone) .rp-cm-day { display: flex; align-items: center; gap: 10px; padding-right: 22px; border-right: 1px solid rgba(237, 236, 222, .5); }
+html:not(.rp-phone) .rp-cm-day b { font: 600 clamp(54px, calc(68 * var(--u)), 72px)/.9 var(--f-disp); color: #fbf3dc; }
+html:not(.rp-phone) .rp-cm-day span, html:not(.rp-phone) .rp-cm-yr span { font: 700 14px/1.15 var(--f-small); letter-spacing: .1em; text-transform: uppercase; text-align: left; }
+html:not(.rp-phone) .rp-cm-yr { display: flex; align-items: center; gap: 10px; }
+html:not(.rp-phone) .rp-cm-yr svg { width: 30px; height: 30px; flex: none; }
+html:not(.rp-phone) .rp-cm-yr span { font-size: 12px; font-weight: 600; }
+html:not(.rp-phone) .rp-cm-yr b { font-weight: 700; font-size: 16px; }
+html:not(.rp-phone) .rp-commute .rp-cm-ft { grid-column: 1 / -1; grid-row: 4; width: 100%; margin-top: clamp(14px, 2.4svh, 26px); gap: 0; text-align: center; }
+html:not(.rp-phone) .rp-commute .rp-cm-ft .rp-btn { margin-top: 12px; }
+
+/* Step inside: the picture of the level playing on the left; the cream card with the section drawing and the five levels on the right */
+html:not(.rp-phone) #levels { background: var(--slate); }
+html:not(.rp-phone) #levels .rp-bd { justify-content: center; }
+html:not(.rp-phone) .lvb { display: grid; width: min(100%, 1320px); grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--gap); flex: 1 1 0; min-height: 260px; max-height: min(560px, calc(100svh - 430px)); }
+html:not(.rp-phone) .lvb-pic { aspect-ratio: auto; height: 100%; min-height: 0; border-radius: 14px; background: #2f373f; }
+html:not(.rp-phone) .lvb-f figcaption { padding: 3rem 22px 20px; background: linear-gradient(rgba(20, 18, 16, 0), rgba(20, 18, 16, .75)); color: #f4f1e8; }
+html:not(.rp-phone) .lvb-k { display: block; font: 700 13px/1 var(--f-small); letter-spacing: .14em; text-transform: uppercase; color: #f4f1e8; }
+html:not(.rp-phone) .lvb-c { display: block; margin-top: 8px; font: 400 clamp(17px, calc(21 * var(--u)), 22px)/1.35 var(--f-disp); color: #f4f1e8; }
+html:not(.rp-phone) .lvb-pic .rp-ai { top: 14px; left: 14px; }
+html:not(.rp-phone) .lvb-card { margin: 0; height: 100%; min-height: 0; padding: clamp(14px, 2.4svh, 26px) 16px; border-radius: 14px; background: #f5f1e4; color: var(--ink); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+html:not(.rp-phone) .lvb-draw { min-height: 0; height: 100%; display: flex; align-items: center; }
+html:not(.rp-phone) .lvb-svg { width: 100%; height: auto; max-height: 100%; }
+html:not(.rp-phone) .lvb-svg .fx-shaft { fill: rgba(232, 119, 103, .16); }
+html:not(.rp-phone) .lvb[data-lv="0"] .fxb[data-z="0"], html:not(.rp-phone) .lvb[data-lv="1"] .fxb[data-z="1"], html:not(.rp-phone) .lvb[data-lv="2"] .fxb[data-z="2"], html:not(.rp-phone) .lvb[data-lv="3"] .fxb[data-z="3"], html:not(.rp-phone) .lvb[data-lv="4"] .fxb[data-z="4"] { fill: rgba(232, 119, 103, .22); fill-opacity: 1; }
+html:not(.rp-phone) .lvb-svg .fxb { cursor: pointer; }
+html:not(.rp-phone) .lvb-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+html:not(.rp-phone) .lvb-list button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 4px 14px 4px 5px; border: 0; border-radius: 999px; background: none; color: var(--ink); text-align: left; transition: background-color .45s ease, color .45s ease; }
+html:not(.rp-phone) .lvb-list button:hover { background: rgba(97, 84, 76, .08); }
+html:not(.rp-phone) .lvb-n { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; font: 500 16px/1 var(--f-disp); transition: background-color .45s ease, color .45s ease; }
+html:not(.rp-phone) .lvb-t b { display: block; font: 700 13px/1.1 var(--f-small); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
+html:not(.rp-phone) .lvb-t small { display: block; margin-top: 4px; font: 400 17px/1.15 var(--f-disp); white-space: nowrap; }
+html:not(.rp-phone) .lvb-list button[aria-selected=true] { background: var(--coral); color: #fff; }
+html:not(.rp-phone) .lvb-list button[aria-selected=true] .lvb-n { background: #fff; color: var(--coral); border-color: #fff; }
+@media (prefers-reduced-motion: reduce) { html:not(.rp-phone) .lvb-list button, html:not(.rp-phone) .lvb-n { transition: none; } }
+
+/* the gallery: the title on two lines, "Artist's impressions" as small print */
+html:not(.rp-phone) .rp-gal .rp-gnote { margin: 0; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; opacity: .7; }
+
+/* the walkthrough: the film card large (it opens the player), then the story card and the button side by side */
+html:not(.rp-phone) #walkthrough .rp-bd { justify-content: center; }
+html:not(.rp-phone) #walkthrough .rp-wtbox { width: min(100%, calc((100svh - 390px) * 16 / 9)); border-radius: 14px; box-shadow: 0 30px 80px rgba(20, 16, 14, .35); }
+html:not(.rp-phone) #walkthrough .rp-wtl { bottom: 20px; }
+html:not(.rp-phone) .rp-wtcard:hover .rp-play, html:not(.rp-phone) .rp-wtcard:focus-visible .rp-play { background: rgba(232, 119, 103, .85); border-color: var(--coral); }
+html:not(.rp-phone) .rp-play { transition: background-color .35s var(--ez), border-color .35s var(--ez); }
+html:not(.rp-phone) .rp-wt-row { margin-top: clamp(16px, 2.6svh, 28px); display: flex; align-items: center; justify-content: center; gap: var(--s5); flex: none; }
+html:not(.rp-phone) .rp-wt-row .rp-wt-cta { margin: 0; }
+html:not(.rp-phone) .rp-xp { display: flex; align-items: center; gap: 14px; width: 420px; min-height: 76px; padding: 10px 12px 10px 10px; border-radius: 999px; background: var(--ivory); color: var(--ink); text-decoration: none; text-align: left;
+  transition: transform .35s var(--ez); }
+html:not(.rp-phone) .rp-xp:hover { transform: translateY(-2px); }
+html:not(.rp-phone) .rp-xp:focus-visible { outline: var(--focus); outline-offset: 3px; }
+html:not(.rp-phone) .rp-xp-i { position: relative; flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; }
+html:not(.rp-phone) .rp-xp-i img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+html:not(.rp-phone) .rp-xp-t { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+html:not(.rp-phone) .rp-xp-t b { font: 400 17px/1.2 var(--f-disp); letter-spacing: .06em; text-transform: uppercase; }
+html:not(.rp-phone) .rp-xp-t small { font: italic 400 16px/1.3 var(--f-disp); opacity: .8; }
+html:not(.rp-phone) .rp-xp-a { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(97, 84, 76, .45); }
+html:not(.rp-phone) .rp-xp-a svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { html:not(.rp-phone) .rp-xp { transition: none; } html:not(.rp-phone) .rp-xp:hover { transform: none; } }
+
+/* About us: the title, the four number boxes in one row, the three proofs side by side, the button */
+html:not(.rp-phone) #about .rp-bd { justify-content: center; }
+html:not(.rp-phone) #about .rp-ab-box { width: min(100%, 1240px); gap: 16px; }
+html:not(.rp-phone) #about .rp-ab-box li { min-height: clamp(120px, 17svh, 160px); padding: 18px 24px; align-items: flex-start; justify-content: center; gap: 10px; border-radius: 16px; background: rgba(255, 255, 255, .55); text-align: left; }
+html:not(.rp-phone) #about .rp-ab-box .r-num { font: 200 clamp(46px, calc(64 * var(--u)), 68px)/1 var(--f-disp); letter-spacing: -.01em; color: var(--ink); }
+html:not(.rp-phone) #about .rp-ab-box .r-lab { font-size: 13px; letter-spacing: .14em; color: var(--ink-soft); }
+html:not(.rp-phone) .rp-ab-cards { width: min(100%, 1240px); margin-top: clamp(16px, 2.6svh, 28px); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; text-align: left; }
+html:not(.rp-phone) .rp-ab-cards li { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 16px; row-gap: 6px; align-content: start; padding: 20px 22px; border-top: 1px solid var(--ink-line); }
+html:not(.rp-phone) .rp-ab-cards .rp-ab-ic { grid-row: 1 / span 2; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+html:not(.rp-phone) .rp-ab-cards .rp-ab-ic img { width: 100%; height: 100%; object-fit: cover; }
+html:not(.rp-phone) .rp-ab-seal { width: 100%; height: 100%; display: grid; place-items: center; background: var(--coral); color: #fff; font: 700 11px/1 var(--f-small); letter-spacing: .06em; }
+html:not(.rp-phone) .rp-ab-t { font: 500 clamp(18px, calc(21 * var(--u)), 22px)/1.3 var(--f-disp); letter-spacing: 0; text-transform: none; color: var(--ink); }
+html:not(.rp-phone) .rp-ab-s { font: 400 clamp(16px, calc(18 * var(--u)), 18px)/1.5 var(--f-disp); color: var(--ink-soft); }
+html:not(.rp-phone) .rp-ab-s .rp-nw { display: block; font-size: 14px; letter-spacing: .02em; color: var(--ink); }
+html:not(.rp-phone) #about .rp-ab-cta { margin-top: clamp(16px, 2.6svh, 28px); }
+
+/* the thank-you as on the phone: the name on one line, the booking on the next with the day and time in bold */
+html:not(.rp-phone) .rp-thanks .rp-th-hi, html:not(.rp-phone) .rp-thanks .rp-th-when { display: block; }
+html:not(.rp-phone) .rp-thanks .rp-th-when { margin-top: 6px; }
+html:not(.rp-phone) .rp-thanks .rp-th-nlp, html:not(.rp-phone) .rp-thanks .rp-testnote { display: none; }
+html:not(.rp-phone) .rp-last:has(.rp-thanks:not([hidden])) .rp-intro { display: none; }
+
+/* the footer, as trimmed on the phone, in one wide row: the logo, Visit, the RERA line; then the bottom line */
+html:not(.rp-phone) .rp-foot2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; column-gap: var(--gap); margin-top: clamp(14px, 2.2svh, 24px); padding: clamp(24px, 3.6svh, 40px) var(--edge) clamp(14px, 2svh, 22px) !important; text-align: left; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-brand { grid-column: 1; grid-row: 1; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-wm { width: 120px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-by { margin-top: 10px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-visit { grid-column: 2; grid-row: 1 / span 2; margin: 0; padding: 0; border: 0; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-visit ul { margin-top: 2px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-row { display: flex; align-items: center; gap: 16px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-a { min-height: 48px; transition: color .3s var(--ez); }
+html:not(.rp-phone) .rp-foot2 .rp-ft-a:hover { color: var(--aqua); }
+html:not(.rp-phone) .rp-foot2 .rp-ft-bar { width: 1px; height: 22px; background: var(--ivory-line); }
+html:not(.rp-phone) .rp-foot2 .rp-ft-tel { gap: 8px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-tel svg { width: 18px; height: 18px; flex: none; color: var(--aqua); }
+html:not(.rp-phone) .rp-foot2 .rp-ft-rera { grid-column: 1; grid-row: 2; margin-top: 12px; font-size: 13px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-legal { grid-column: 1 / -1; grid-row: 3; margin-top: clamp(12px, 2svh, 20px); padding-top: clamp(10px, 1.6svh, 16px); flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-sep { width: 3px; height: 3px; border-radius: 50%; background: var(--ivory-soft); }
+html:not(.rp-phone) .rp-foot2 .rp-ft-legal a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+html:not(.rp-phone) .rp-foot2 .rp-ft-pp { margin-left: auto; }
+/* the film player's Close: an outlined pill with its cross, like the other buttons on dark */
+html:not(.rp-phone) .rp-film-x { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 18px; border: 1.5px solid var(--ivory-line); border-radius: var(--r-pill); background: transparent; color: var(--ivory);
+  font: 600 var(--t-lab)/1 var(--f-small); letter-spacing: var(--ls-btn); text-transform: uppercase; transition: border-color .3s var(--ez), background-color .3s var(--ez); }
+html:not(.rp-phone) .rp-film-x:hover { border-color: var(--ivory); background: rgba(237, 236, 222, .08); }
+html:not(.rp-phone) .rp-film-x svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+/* ===================== DESKTOP PASS 1 ===================== END */
+
+/* ===================== DESKTOP PASS 2 (3 Dec 2026, Abhi) ===================== START
+   Computer page only (html:not(.rp-phone)). The hero laid out like svamrealty.com's The Roots page; the commute with a wider map;
+   Step inside opens a level full size (rp/desk.js, part 3). */
+
+/* hero: the street picture fills the screen, its sky behind the words; the logo, the place, the two lines and the price on the sky;
+   the four facts as dark glass tiles on the picture's foot, over our line and button */
+html:not(.rp-phone) .rp-hero { position: relative; padding-top: clamp(26px, 4.2svh, 44px); background: #d2e1e8; }
+html:not(.rp-phone) .rp-hero-media { position: absolute; inset: 0; z-index: 0; margin: 0; min-height: 0; }
+html:not(.rp-phone) .rp-hero-pic { inset: 0; background: #d2e1e8; }
+html:not(.rp-phone) .rp-hero-pic img { object-position: 50% 100% !important; }
+html:not(.rp-phone) .rp-hero-pic .rp-ai { top: auto; bottom: 18px; left: auto; right: var(--edge); }
+html:not(.rp-phone) .rp-hero-pic::after { height: min(42%, 340px); background: linear-gradient(to top, rgba(12, 9, 7, .66) 0%, rgba(12, 9, 7, .3) 50%, rgba(12, 9, 7, 0) 100%); }
+html:not(.rp-phone) .rp-hero-txt { position: relative; z-index: 1; }
+html:not(.rp-phone) .rp-hero-logo img { width: clamp(250px, calc(330 * var(--u)), 380px); }
+html:not(.rp-phone) .rp-hero-txt .r-kick { margin-top: clamp(10px, 1.6svh, 16px); font-size: 13px; letter-spacing: .2em; color: #61544c; }
+html:not(.rp-phone) .rp-hero-txt .r-h1 { margin-top: clamp(10px, 1.6svh, 16px); font-size: clamp(24px, calc(32 * var(--u)), 36px); font-weight: 200; letter-spacing: .08em; line-height: 1.22; color: #4d423b; }
+html:not(.rp-phone) .rp-hero-txt .r-h1 .rp-s { display: block !important; }
+html:not(.rp-phone) .rp-hero .rp-price { margin-top: clamp(8px, 1.3svh, 14px); padding: 7px 18px; font-size: 12px; color: #4d423b; border-color: rgba(77, 66, 59, .3); }
+html:not(.rp-phone) .rp-chips { top: auto; bottom: clamp(140px, 17.5svh, 168px); width: auto; transform: translateX(-50%); gap: 12px; padding: 0; background: none; border: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+html:not(.rp-phone) .rp-chips li { flex: none; min-width: 128px; padding: 10px 20px; gap: 4px; border-radius: 10px; color: #f4f1e8; background: rgba(36, 30, 26, .5); border: 1px solid rgba(244, 241, 232, .22);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+html:not(.rp-phone) .rp-chips li + li { border-left: 1px solid rgba(244, 241, 232, .22); }
+html:not(.rp-phone) .rp-chips b { font-size: clamp(18px, calc(21 * var(--u)), 22px); font-weight: 400; color: #f4f1e8; }
+html:not(.rp-phone) .rp-chips span { font-size: 10px; letter-spacing: .14em; color: rgba(244, 241, 232, .9); }
+html:not(.rp-phone) .rp-hero-act { gap: 12px; bottom: clamp(26px, 4svh, 40px); }
+
+/* the commute: the map wider; the two drive times and the coral box shorter */
+html:not(.rp-phone) .rp-commute .rp-bd { width: min(100%, 1320px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 3.1fr); }
+html:not(.rp-phone) .rp-commute .rp-mapbox { min-height: clamp(220px, 29svh, 320px); }
+html:not(.rp-phone) .rp-cm-route { margin-top: clamp(10px, 1.6svh, 16px); }
+html:not(.rp-phone) .rp-cm-dot { width: 36px; height: 36px; }
+html:not(.rp-phone) .rp-cm-dot svg { width: 16px; height: 16px; }
+html:not(.rp-phone) .rp-cm-route::after { height: calc(100% + 6px + clamp(56px, 8svh, 72px)); }
+html:not(.rp-phone) .rp-commute .rp-cm-n { margin-top: 4px; }
+html:not(.rp-phone) .rp-commute .rp-cm-n .r-lab { font-size: 11.5px; }
+html:not(.rp-phone) .rp-commute .rp-cm-n .r-num { font-size: clamp(38px, calc(46 * var(--u)), 50px); line-height: 1; }
+html:not(.rp-phone) .rp-commute .rp-cm-say { margin-top: clamp(10px, 1.6svh, 16px); padding: 12px 22px; border-radius: 16px; }
+html:not(.rp-phone) .rp-commute .rp-cm-say .rp-cm-tb { margin-bottom: 4px; font-size: 11.5px; }
+html:not(.rp-phone) .rp-commute .rp-cm-say #rpSay { font-size: clamp(17px, calc(20 * var(--u)), 21px); }
+html:not(.rp-phone) .rp-cm-day b { font-size: clamp(44px, calc(54 * var(--u)), 58px); }
+html:not(.rp-phone) .rp-cm-say.rp-has-back .rp-cm-each { margin-top: 2px; font-size: 14px; }
+
+/* Step inside: the picture opens its level full size over the picture and the drawing card (rp/desk.js part 3) */
+html:not(.rp-phone) .lvb { position: relative; }
+html:not(.rp-phone) .lvb-pic { cursor: zoom-in; }
+html:not(.rp-phone) .lvb-pic:focus-visible { outline: 2px solid var(--ivory); outline-offset: 3px; }
+html:not(.rp-phone) .lvr { border-radius: 14px; overflow: hidden; background: #1e2328; }
+html:not(.rp-phone) .lvr .lvr-ai { position: absolute; z-index: 4; left: 20px; top: 20px; bottom: auto; }
+html:not(.rp-phone) .lvr .fx-back { display: inline-flex; align-items: center; gap: 10px; right: 18px; top: 18px; min-height: 44px; padding: 0 20px; font-size: 12px; }
+html:not(.rp-phone) .lvr .fx-rail { right: 18px; }
+html:not(.rp-phone) .lvr .fx-rail .fx-dot { font-size: 13px; color: var(--ivory); }
+html:not(.rp-phone) .lvr .fx-rail .fx-dot.on { background: var(--coral); color: #fff; }
+html:not(.rp-phone) .lvr .fx-hs { right: 96px; bottom: 26px; }
+html:not(.rp-phone) .lvr .fx-cap { left: 28px; bottom: 28px; gap: 8px; color: #f4f1e8; }
+html:not(.rp-phone) .lvr .lvr-lv { font-size: 13px; letter-spacing: .18em; color: #f4f1e8; }
+html:not(.rp-phone) .lvr .lvr-c { margin: 0; font: 400 clamp(20px, calc(24 * var(--u)), 26px)/1.3 var(--f-disp); color: #f4f1e8; }
+/* ===================== DESKTOP PASS 2 ===================== END */
+
+/* ===================== DESKTOP BOOKING (3 Dec 2026, Abhi) ===================== START
+   Step 2 of the booking dialog in two columns, after Abhi's mockup (rp/desk.js part 4). Computer page only. */
+html:not(.rp-phone) .rp-sheet-p:has(.rp-sheet-body[data-step="2"]) { width: min(1200px, calc(100vw - 64px)); max-height: calc(100vh - 40px); }
+html:not(.rp-phone) .rp-sheet-p:has(.rp-sheet-body[data-step="2"]) .rp-sheet-body { padding: 60px clamp(32px, 4vw, 56px) clamp(24px, 3.4svh, 36px); }
+html:not(.rp-phone) .rp-step.s2-cols:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: clamp(32px, 4vw, 60px); align-items: start; }
+html:not(.rp-phone) .s2-cols > .rp-back { grid-column: 1 / -1; }
+html:not(.rp-phone) .s2-l { display: flex; flex-direction: column; text-align: left; }
+html:not(.rp-phone) .s2-k { justify-content: flex-start; margin: 0; font-size: 12.5px; letter-spacing: .24em; }
+html:not(.rp-phone) .s2-l h2.rp-st { margin: clamp(10px, 1.8svh, 18px) 0 0; font: 400 clamp(32px, calc(44 * var(--u)), 50px)/1.1 var(--f-disp); letter-spacing: -.005em; text-transform: none; color: var(--ink); outline: none; }
+html:not(.rp-phone) .s2-t { display: block; }
+html:not(.rp-phone) .s2-sub { margin: clamp(10px, 1.8svh, 18px) 0 0; max-width: 28em; font-size: clamp(17px, calc(19 * var(--u)), 20px); color: var(--ink-soft); }
+html:not(.rp-phone) .s2-pic { margin: clamp(16px, 2.8svh, 28px) 0 0; height: clamp(150px, calc(100svh - 610px), 300px); border-radius: 16px; overflow: hidden; background: var(--sage); }
+html:not(.rp-phone) .s2-pic img { width: 100%; height: 100%; object-fit: cover; }
+html:not(.rp-phone) .s2-pts { display: grid; grid-template-columns: repeat(3, 1fr); margin: clamp(14px, 2.4svh, 24px) 0 0; padding: 0; list-style: none; }
+html:not(.rp-phone) .s2-pts li { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 2px 10px; text-align: center; font: 400 15.5px/1.3 var(--f-disp); color: var(--ink); }
+html:not(.rp-phone) .s2-pts li + li { border-left: 1px solid var(--ink-line); }
+html:not(.rp-phone) .s2-pts svg { width: 28px; height: 28px; color: var(--ink); }
+/* the card */
+html:not(.rp-phone) .s2-card { display: flex; flex-direction: column; gap: clamp(14px, 2.2svh, 22px); padding: clamp(20px, 3svh, 30px) clamp(22px, 2.4vw, 32px); border: 1px solid rgba(97, 84, 76, .12); border-radius: 18px;
+  background: rgba(255, 255, 255, .5); box-shadow: 0 10px 30px rgba(97, 84, 76, .07); text-align: left; }
+html:not(.rp-phone) .s2-card .r-lab { font-size: 12.5px; letter-spacing: .2em; }
+html:not(.rp-phone) .s2-card .rp-mode { gap: 12px; }
+html:not(.rp-phone) .s2-card .rp-mode .rp-chip { flex-direction: row; gap: 12px; min-height: 52px; font-size: 13px; letter-spacing: .14em; }
+html:not(.rp-phone) .s2-card .rp-mode svg { width: 20px; height: 20px; flex: none; }
+html:not(.rp-phone) .s2-card .rp-days, html:not(.rp-phone) .s2-card .rp-times { gap: 10px; }
+html:not(.rp-phone) .s2-card .rp-days .rp-chip { min-height: clamp(56px, 8svh, 72px); border-radius: 12px; }
+html:not(.rp-phone) .s2-card .rp-times { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+html:not(.rp-phone) .s2-card .rp-times .rp-chip { min-height: clamp(48px, 6.4svh, 56px); padding: 6px 4px; border-radius: 12px; }
+html:not(.rp-phone) .s2-card .rp-days .rp-chip, html:not(.rp-phone) .s2-card .rp-times .rp-chip, html:not(.rp-phone) .s2-card .rp-opt { background: rgba(255, 255, 255, .6); }
+html:not(.rp-phone) .s2-card .rp-chip[aria-pressed=true] { background: var(--ink); }
+html:not(.rp-phone) .s2-card .rp-tnote:not(:empty) { display: flex; align-items: center; gap: 10px; margin: 0; padding: 10px 16px; border-radius: 999px; background: rgba(97, 84, 76, .06); font-size: 15px; color: var(--ink); }
+html:not(.rp-phone) .s2-card .rp-tnote:not(:empty)::before { content: 'i'; flex: none; width: 18px; height: 18px; display: grid; place-items: center; border: 1px solid currentColor; border-radius: 50%; font: 600 11px/1 var(--f-small); }
+html:not(.rp-phone) .s2-card .rp-tnote:empty { display: none; }
+html:not(.rp-phone) .s2-card .rp-qg:has(.rp-opts) { padding-top: clamp(12px, 2svh, 20px); border-top: 1px solid var(--ink-line); }
+html:not(.rp-phone) .s2-card .rp-opts { gap: 10px; }
+html:not(.rp-phone) .s2-card .rp-opt { min-height: 46px; padding: 6px 1.3em; }
+html:not(.rp-phone) .s2-card .rp-confirm { width: 100%; min-height: 56px; }
+html:not(.rp-phone) .s2-card .rp-confirm::after { content: '\2192'; margin-left: 12px; font-size: 1.2em; letter-spacing: 0; }
+html:not(.rp-phone) .s2-card .rp-err:empty { display: none; }
+html:not(.rp-phone) .s2-card .rp-skip { margin-top: -6px; font-size: 15px; text-align: center; }
+html:not(.rp-phone) .s2-card .rp-stepn { margin: -6px 0 0; }
+@media (max-height: 880px) {
+  html:not(.rp-phone) .rp-sheet-p:has(.rp-sheet-body[data-step="2"]) .rp-sheet-body { padding-top: 54px; padding-bottom: 20px; }
+  html:not(.rp-phone) .s2-card { gap: 12px; padding: 18px 24px; }
+  html:not(.rp-phone) .s2-card .rp-mode .rp-chip { min-height: 46px; }
+  html:not(.rp-phone) .s2-card .rp-days .rp-chip { min-height: 52px; }
+  html:not(.rp-phone) .s2-card .rp-opt { min-height: 40px; }
+  html:not(.rp-phone) .s2-card .rp-confirm { min-height: 50px; }
+  html:not(.rp-phone) .s2-card .rp-qg:has(.rp-opts) { padding-top: 10px; }
+}
+/* ===================== DESKTOP BOOKING ===================== END */
+
+/* ===================== DESKTOP PASS 3 (3 Dec 2026, Abhi's notes) ===================== START  (computer page only) */
+/* hero: the price line as a dark glass tile, like the four facts, a little larger */
+html:not(.rp-phone) .rp-hero .rp-price { display: inline-flex; align-items: center; margin-top: clamp(10px, 1.6svh, 16px); padding: 9px 22px; font-size: 14px; letter-spacing: .16em; color: #f4f1e8;
+  background: rgba(36, 30, 26, .5); border: 1px solid rgba(244, 241, 232, .22); border-radius: 10px; -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2); }
+
+/* the reasons: the rows keep a set width; the photo starts a short step after them and runs to the edge */
+html:not(.rp-phone) .rp-reasons .rp-acc { width: min(var(--frame), 1480px); padding: 0; }
+html:not(.rp-phone) .rp-reasons .rp-acc > .rp-card { width: min(44%, 560px); }
+html:not(.rp-phone) .rp-reasons .rp-acc .rp-card-f { left: calc(min(44%, 560px) + clamp(32px, 3.4vw, 56px)); right: 0; width: auto; }
+
+/* the commute: the line over the two fields (one line, as wide as the fields); the map beside both, taller; the times and the coral box lower */
+html:not(.rp-phone) .rp-commute .rp-bd { grid-template-rows: auto auto auto auto auto; }
+html:not(.rp-phone) .rp-commute .rp-cm-lead { grid-column: 1 / 3; grid-row: 1; margin: 0 0 14px; max-width: none; text-align: left; white-space: nowrap; font-size: clamp(17px, calc(20 * var(--u)), 21px); }
+html:not(.rp-phone) .rp-commute .rp-cm-in { grid-row: 2; }
+html:not(.rp-phone) .rp-commute .rp-mapbox { grid-row: 1 / 3; min-height: clamp(250px, 36svh, 390px); }
+html:not(.rp-phone) .rp-commute .rp-cm-route { grid-row: 3; margin-top: clamp(22px, 3.8svh, 40px); }
+html:not(.rp-phone) .rp-commute #rpOutHome, html:not(.rp-phone) .rp-commute #rpOutRoots { grid-row: 4; }
+html:not(.rp-phone) .rp-commute .rp-cm-say { grid-row: 3 / 5; margin-top: clamp(22px, 3.8svh, 40px); }
+html:not(.rp-phone) .rp-commute .rp-cm-ft { grid-row: 5; }
+
+/* Step inside: no "floor by floor" line; the picture and the drawing card larger; the level shown filled in brand blue */
+html:not(.rp-phone) #levels .r-acc { display: none; }
+html:not(.rp-phone) .lvb { width: min(100%, 1420px); max-height: min(660px, calc(100svh - 320px)); }
+html:not(.rp-phone) .lvb[data-lv="0"] .fxb[data-z="0"], html:not(.rp-phone) .lvb[data-lv="1"] .fxb[data-z="1"], html:not(.rp-phone) .lvb[data-lv="2"] .fxb[data-z="2"], html:not(.rp-phone) .lvb[data-lv="3"] .fxb[data-z="3"], html:not(.rp-phone) .lvb[data-lv="4"] .fxb[data-z="4"] { fill: var(--aqua); fill-opacity: .3; }
+
+/* the gallery: taller pictures; the closing line smaller, with room above it */
+html:not(.rp-phone) #gallery .rs-strip { margin-top: 12px; }
+html:not(.rp-phone) #gallery .rs-pg { margin-top: 12px; }
+html:not(.rp-phone) #gallery .rp-gal-cta { margin-top: clamp(22px, 3.6svh, 38px); gap: 12px; }
+html:not(.rp-phone) #gallery .rp-gal-cta .r-st { font-size: clamp(18px, calc(21 * var(--u)), 22px); }
+
+/* the walkthrough: no "and the story", no story card; the film larger; the button centred under it */
+html:not(.rp-phone) #walkthrough .r-acc, html:not(.rp-phone) #walkthrough .rp-xp { display: none; }
+html:not(.rp-phone) #walkthrough .rp-wtbox { width: min(100%, calc((100svh - 300px) * 16 / 9)); }
+html:not(.rp-phone) .rp-wt-row { justify-content: center; }
+
+/* About us: the boxes closer under the title and sitting on the line; the three proofs and the button lower */
+html:not(.rp-phone) #about .rp-hd + .rp-bd { margin-top: clamp(14px, 2.4svh, 26px); }
+html:not(.rp-phone) #about .rp-ab-cards { margin-top: 0; }
+html:not(.rp-phone) #about .rp-ab-cards li { padding-top: clamp(30px, 5svh, 52px); }
+html:not(.rp-phone) #about .rp-ab-cta { margin-top: clamp(40px, 7.5svh, 80px); }
+html:not(.rp-phone) #about .rp-bd { justify-content: flex-start; padding-top: clamp(20px, 4.4svh, 48px); }
+html:not(.rp-phone) #about .rp-ab-box li { min-height: clamp(130px, 19svh, 176px); }
+
+/* the site visit: a smaller picture, the steps centred beside it */
+html:not(.rp-phone) #rp-steps .rp-vs { grid-template-columns: minmax(0, .78fr) minmax(0, 1fr); align-items: center; column-gap: clamp(40px, 5vw, 80px); }
+html:not(.rp-phone) #rp-steps .rp-vs-pic { height: clamp(260px, calc(100svh - 470px), 430px); min-height: 0; }
+html:not(.rp-phone) #rp-steps .rp-vs-txt { height: auto; }
+
+/* the last screen: the line on one row, the form higher, room above the footer; the form never holds the wheel */
+html:not(.rp-phone) .rp-last .rp-intro { max-width: none; white-space: nowrap; }
+html:not(.rp-phone) .rp-last .rp-hd + .rp-enquiry { margin-top: clamp(16px, 2.6svh, 28px); }
+html:not(.rp-phone) .rp-last .rp-enquiry { flex: none; padding-bottom: clamp(32px, 6svh, 64px); }
+html:not(.rp-phone) .rp-visit-in { max-height: none; overflow: visible; }
+/* the form's step 2 in the last screen: the same two columns as the dialog, the title of the screen gives way */
+html:not(.rp-phone) .rp-last:has(#rpVisitBox[data-step="2"]) .rp-hd { display: none; }
+html:not(.rp-phone) #rpVisitBox[data-step="2"] { width: min(1200px, 100%); padding: clamp(24px, 3.4svh, 36px) clamp(28px, 3.6vw, 52px); }
+html:not(.rp-phone) #rpVisitBox[data-step="2"] .rp-back { margin: 0 0 8px; }
+
+/* booking, step 2 (dialog and last screen): days and times in the plain face of the title; weekend in coral; budget on one row; Confirm in coral */
+html:not(.rp-phone) .s2-card .rp-days .rp-chip, html:not(.rp-phone) .s2-card .rp-times .rp-chip { font: 500 16.5px/1.2 var(--f-disp); letter-spacing: .01em; text-transform: none; gap: 2px; }
+html:not(.rp-phone) .s2-card .rp-days small, html:not(.rp-phone) .s2-card .rp-times small { font: 400 15px/1.2 var(--f-disp); letter-spacing: .01em; text-transform: none; opacity: .85; }
+html:not(.rp-phone) .s2-card .rp-days .rp-wk { color: var(--coral); opacity: 1; font-weight: 600; font-size: 13.5px; }
+html:not(.rp-phone) .s2-card .rp-days .rp-chip[aria-pressed=true] .rp-wk { color: #ffb4a8; }
+html:not(.rp-phone) .s2-card .rp-opts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr); gap: 8px; }
+html:not(.rp-phone) .s2-card .rp-opt { min-width: 0; padding: 6px 4px; font: 500 clamp(13.5px, 1.05vw, 15.5px)/1.2 var(--f-disp); letter-spacing: .01em; text-transform: none; white-space: nowrap; }
+html:not(.rp-phone) .s2-card .rp-confirm, html:not(.rp-phone) .rp-dark .rp-visit-in .s2-card .rp-confirm { background: var(--coral); border-color: var(--coral); color: #fff; }
+html:not(.rp-phone) .s2-card .rp-confirm:hover, html:not(.rp-phone) .rp-dark .rp-visit-in .s2-card .rp-confirm:hover { background: #d9665a; border-color: #d9665a; color: #fff; }
+/* ===================== DESKTOP PASS 3 ===================== END */
+
+/* ===== DESKTOP PASS 4 (3 Dec 2026) START: desktop only, phone rules untouched ===== */
+/* logo: "by SRKP Group" centred under the circle */
+html:not(.rp-phone) .rp-logo { align-items: center; }
+/* about: no line between the number boxes and the three points; points and button lower */
+html:not(.rp-phone) #about .rp-ab-cards li { border-top: 0; padding-top: 0; }
+html:not(.rp-phone) #about .rp-ab-cards { margin-top: clamp(48px, 8.4svh, 84px); }
+html:not(.rp-phone) #about .rp-ab-cta { margin-top: clamp(48px, 9svh, 96px); }
+html:not(.rp-phone) #about .rp-bd { padding-top: clamp(16px, 3.4svh, 40px); }
+/* site visit section: faded and grey until the mouse is on (or keyboard focus is in) its Book button (Abhi, 4 Dec) */
+html:not(.rp-phone) #rp-steps .rp-wrap { filter: grayscale(1); opacity: .42; transition: filter .45s ease, opacity .45s ease; }
+html:not(.rp-phone) #rp-steps:has(.rp-btn:hover, .rp-btn:focus-visible) .rp-wrap { filter: none; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { html:not(.rp-phone) #rp-steps .rp-wrap { transition: none; } }
+/* ===== DESKTOP PASS 4 END ===== */
+
+/* ===== DESKTOP CONSTRUCTION UPDATES (5 Dec 2026) START: desktop only ===== */
+/* the video height leaves room for the heading and the floating Book button below */
+html:not(.rp-phone) #construction .cu { --cu-vh: calc(100svh - 420px); }
+html:not(.rp-phone) #construction .rp-hd + .rp-bd { margin-top: clamp(14px, 2.4svh, 26px); }
+/* ===== DESKTOP CONSTRUCTION UPDATES END ===== */
+
+/* ===== PHONE CONSTRUCTION UPDATES (5 Dec 2026) START: phone only ===== */
+/* no floating Book button over the videos, so the section keeps only a small bottom gap */
+html.rp-phone #construction { padding-bottom: calc(var(--pad-bot) + 100lvh - 100svh); }
+html.rp-phone.rp-cu-on .rp-stick.rp-on { opacity: 0; transform: translateY(16px); visibility: hidden; transition: opacity .35s var(--ez), transform .5s var(--ez), visibility 0s linear .5s; }
+html.rp-phone #construction .rp-hd + .rp-bd { margin-top: 14px; }
+/* 48px controls: back, back 10 s, play, forward 10 s, next, mute (the phone's own buttons set the volume) */
+html.rp-phone #construction .cu-bar { gap: 0; padding: 2px 6px 6px; }
+html.rp-phone #construction .cu-b, html.rp-phone #construction .cu-pp { width: 48px; height: 48px; }
+html.rp-phone #construction .cu-b svg { width: 22px; height: 22px; }
+html.rp-phone #construction .cu-sm { display: none; }
+html.rp-phone #construction .cu-b[data-a="mute"] { margin-left: 8px; }
+html.rp-phone #construction .cu-seek { height: 28px; }
+html.rp-phone #construction .cu-now { display: none; }
+/* the list: 64px rows, up to 3 showing (phone.js trims it to the room on short screens), the rest scroll */
+html.rp-phone #construction .cu-side { margin-top: 12px; }
+html.rp-phone #construction .cu-count { margin-bottom: 8px; }
+html.rp-phone #construction .cu-list { max-height: calc(3 * 64px + 2 * 8px); gap: 8px; }
+html.rp-phone #construction .cu-list > li { height: 64px; }
+html.rp-phone #construction .cu-it { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; padding: 6px; }
+html.rp-phone #construction .cu-th { height: 52px; aspect-ratio: auto; }
+html.rp-phone #construction .cu-it[aria-current] .cu-th::after { font-size: 9px; padding: 2px 4px; left: 3px; top: 3px; }
+html.rp-phone #construction .cu-len { right: 3px; bottom: 3px; font-size: 10px; }
+@media (max-height: 700px) { html.rp-phone #construction .cu-count { display: none; } html.rp-phone #construction .cu-side { margin-top: 10px; } }
+/* ===== PHONE CONSTRUCTION UPDATES END ===== */

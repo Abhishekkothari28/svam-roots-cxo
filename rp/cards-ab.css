@@ -1,0 +1,108 @@
+/* Review build: two ways to show the reason cards. Version A = SVAM's "Core beliefs" expanding panels.
+   Version B = SVAM's "Arrive / Gather / Live" full photo with a tab pill. "Now" = the page as it is.
+   Only the layout changes; words and photos stay what the team saved. The editor always shows the "Now" layout. */
+
+/* ---------- the review switch (bottom left, next to the Edit pill, so it never covers a heading) ---------- */
+#cab-switch{position:fixed;bottom:14px;left:14px;z-index:60;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(237,236,222,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(97,84,76,.22);box-shadow:0 8px 24px rgba(40,30,25,.12);font-family:Ysabeau,'Ysabeau Office',system-ui,sans-serif}
+#cab-switch .lab{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#61544c;padding:0 8px 0 10px;font-weight:700}
+#cab-switch button{border:0;background:transparent;color:#61544c;border-radius:999px;padding:7px 12px;font:700 11px/1 Ysabeau,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+#cab-switch button .s{display:none}
+html.rp-phone #cab-switch button .s{display:inline}
+#cab-switch button[aria-pressed=true]{background:#61544c;color:#edecde}
+html.rp-phone #cab-switch{top:14px;bottom:auto;left:auto;flex-direction:column;align-items:stretch;padding:3px;border-radius:18px;gap:2px}
+html.rp-phone #cab-switch .lab{display:none}
+html.rp-phone #cab-switch button{padding:0;min-width:38px;height:30px;font-size:11px;letter-spacing:.08em}
+html.rp-phone #cab-switch button .l{display:none}
+html.rp-phone #cab-switch:not(.open) button:not([aria-pressed=true]){display:none}
+html.rp-phone #cab-switch:not(.open) button[aria-pressed=true]::after{content:' ▾';font-size:9px}
+body.aero-editing #cab-switch{display:none}
+
+/* shared */
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-bd,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-bd{position:relative;width:100%}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card{position:relative;display:block;overflow:hidden;border-radius:4px;min-height:0;grid-template-rows:none;grid-template-columns:none}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-f,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-f{position:absolute;inset:0;height:100%;min-height:0;margin:0;border-radius:0}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-f img,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-f img{width:100%;height:100%;object-fit:cover}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card::after,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(30,24,21,0) 35%,rgba(30,24,21,.72) 100%)}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-t,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-t{position:absolute;z-index:2;color:#edecde;padding:0}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-t *,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-t *{color:#edecde}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-pain,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-pain{opacity:.82;font-style:italic}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-n,
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-n{color:#6fcacf}
+
+/* ---------- Version A: expanding panels ---------- */
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-cards{display:flex;gap:12px;height:min(60vh,600px);max-height:none;flex:0 0 auto;grid-template-columns:none;grid-template-rows:none}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card{flex:1 1 0;min-width:0;cursor:pointer;transition:flex .8s cubic-bezier(.22,.7,.18,1)}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card.is-on{flex:4.4;cursor:default}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card:not(.is-on)::after{background:rgba(45,40,37,.42)}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-t{left:36px;bottom:34px;width:min(460px,calc(100% - 72px));opacity:0;transform:translateY(14px);transition:opacity .35s,transform .35s;pointer-events:none;gap:10px}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card.is-on .rp-card-t{opacity:1;transform:none;transition:opacity .6s .35s,transform .6s .35s;pointer-events:auto}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card::before{content:attr(data-lab);position:absolute;z-index:2;left:50%;bottom:30px;transform:translateX(-50%) rotate(180deg);writing-mode:vertical-rl;color:#edecde;font:700 12px/1 Ysabeau,system-ui,sans-serif;letter-spacing:.28em;text-transform:uppercase;white-space:nowrap;transition:opacity .3s}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card.is-on::before{opacity:0}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card:not(.is-on):hover .rp-card-f img{transform:scale(1.04)}
+html.cards-a body:not(.aero-editing) .rp-reasons .rp-card-f img{transition:transform 1.2s cubic-bezier(.22,.7,.18,1)}
+/* phone: panels stack top to bottom, labels read across */
+html.cards-a.rp-phone body:not(.aero-editing) .rp-reasons .rp-cards{flex-direction:column;height:auto;flex:1 1 auto;min-height:0;max-height:100%;gap:10px}
+html.cards-a.rp-phone body:not(.aero-editing) .rp-reasons .rp-card{flex:1 1 0;min-height:56px}
+html.cards-a.rp-phone body:not(.aero-editing) .rp-reasons .rp-card.is-on{flex:5.2}
+html.cards-a.rp-phone body:not(.aero-editing) .rp-reasons .rp-card::before{writing-mode:horizontal-tb;transform:translate(-50%,50%);bottom:50%;font-size:11px}
+html.cards-a.rp-phone body:not(.aero-editing) .rp-reasons .rp-card-t{left:18px;bottom:18px;width:calc(100% - 36px);gap:6px}
+html.cards-a.rp-phone body:not(.aero-editing) .rp-reasons .rp-card-p{font-size:14px;line-height:1.45}
+
+/* ---------- Version B: one big photo, tab pill on top ---------- */
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-cards{display:block;position:relative;height:min(62vh,620px);max-height:none;flex:0 0 auto;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s ease,visibility 0s .9s}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card.is-on{opacity:1;visibility:visible;transition:opacity .9s ease,visibility 0s}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-f img{transform:scale(1.06);transition:transform 7s linear}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card.is-on .rp-card-f img{transform:scale(1)}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card::after{background:linear-gradient(90deg,rgba(30,24,21,.74) 0%,rgba(30,24,21,.38) 42%,rgba(30,24,21,0) 70%),linear-gradient(180deg,rgba(30,24,21,.3) 0%,rgba(30,24,21,0) 22%)}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-t{left:56px;bottom:52px;width:min(500px,44%);gap:12px}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-t .r-st{font-size:clamp(28px,2.6vw,40px);line-height:1.15}
+.cab-tabs{display:none}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-tabs{display:flex;position:absolute;z-index:5;top:22px;left:50%;transform:translateX(-50%);gap:2px;padding:5px;border-radius:999px;background:rgba(62,71,81,.5);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);max-width:calc(100% - 24px);overflow-x:auto;scrollbar-width:none}
+.cab-tabs::-webkit-scrollbar{display:none}
+.cab-tabs button{position:relative;border:0;background:transparent;color:rgba(237,236,222,.78);border-radius:999px;padding:9px 16px 10px;font:700 11px/1 Ysabeau,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+.cab-tabs button .n{color:#6fcacf;margin-right:7px}
+.cab-tabs button[aria-selected=true]{color:#edecde;background:rgba(237,236,222,.16)}
+.cab-tabs button[aria-selected=true]::after{content:'';position:absolute;left:50%;bottom:3px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#e87767}
+.cab-bar{display:none}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-bar{display:block;position:absolute;z-index:5;left:56px;right:56px;bottom:22px;height:2px;background:rgba(237,236,222,.22);border-radius:2px;overflow:hidden}
+.cab-bar i{display:block;height:100%;width:0;background:#edecde}
+.cab-bar i.run{width:100%;transition:width 6.5s linear}
+/* the stage around the photos: invisible in Now and A, the frame for tabs, arrows and timer in B */
+.cab-stage{display:contents}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-stage{display:block;position:relative;width:100%}
+.cab-arw{display:none}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-arw{display:grid;place-items:center;position:absolute;z-index:6;top:50%;width:52px;height:52px;margin-top:-26px;padding:0;border:0;border-radius:50%;background:rgba(237,236,222,.92);color:#3e4751;box-shadow:0 6px 20px rgba(30,24,21,.28);cursor:pointer;transition:transform .2s,background .2s;-webkit-tap-highlight-color:transparent}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-arw:hover{background:#edecde;transform:scale(1.07)}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-arw:active{transform:scale(.94)}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-arw:focus-visible{outline:2px solid #6fcacf;outline-offset:3px}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-prev{left:16px}
+html.cards-b body:not(.aero-editing) .rp-reasons .cab-next{right:16px}
+html.cards-b body:not(.aero-editing) .rp-reasons .rp-card-t{left:88px}
+/* phone */
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .cab-stage{display:flex;flex-direction:column;flex:1 1 auto;min-height:300px}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .cab-arw{width:42px;height:42px;margin-top:-21px;top:40%}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .cab-prev{left:10px}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .cab-next{right:10px}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .rp-cards{height:auto;flex:1 1 auto;min-height:300px;max-height:100%}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .rp-card::after{background:linear-gradient(180deg,rgba(30,24,21,.35) 0%,rgba(30,24,21,0) 22%,rgba(30,24,21,0) 38%,rgba(30,24,21,.82) 100%)}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .rp-card-t{left:20px;right:20px;bottom:30px;width:auto;gap:8px}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .rp-card-t .r-st{font-size:24px}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .rp-card-p{font-size:14px;line-height:1.45}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .cab-tabs{top:14px}
+html.cards-b.rp-phone .cab-tabs button{padding:9px 13px 10px;letter-spacing:.14em}
+html.cards-b.rp-phone body:not(.aero-editing) .rp-reasons .cab-bar{left:20px;right:20px;bottom:14px}
+@media (prefers-reduced-motion:reduce){html.cards-a .rp-reasons .rp-card,html.cards-b .rp-reasons .rp-card,html.cards-a .rp-reasons .rp-card-t,.rp-card-f img{transition-duration:.01s!important}.cab-bar{display:none!important}}
+/* tablets and the Z Fold inner screen: a compact switch (Now / A / B) so it clears the centred booking button */
+@media (max-width:1100px){html:not(.rp-phone) #cab-switch .lab,html:not(.rp-phone) #cab-switch button .l{display:none}html:not(.rp-phone) #cab-switch button .s{display:inline}html:not(.rp-phone) #cab-switch button{padding:8px 12px}}
+
+html.rp-phone #cab-switch{transition:opacity .25s,transform .25s}
+html.rp-phone #cab-switch.cab-hid{opacity:0;transform:translateY(-12px);pointer-events:none}
