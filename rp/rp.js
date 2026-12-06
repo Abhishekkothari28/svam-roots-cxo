@@ -618,7 +618,7 @@ window.RP_CONFIG = Object.assign({
     var c = b.ctx || {}, a = b.ans || {}, body = {
       event_id: b.event_id, kind: "site-visit", step: step, name: b.name, phone: b.phone, country_code: b.country_code,
       source: c.source || "", want: c.want || "", angle: angle,
-      audience: TAGS.audience, pain: TAGS.pain, page: TAGS.page, page_path: location.pathname,
+      audience: TAGS.audience, pain: TAGS.pain, page: TAGS.page, page_path: location.pathname, site: window.RP_SITE || "", page_url: String(location.href).slice(0, 300),
       booking_type: b.booking_type || "none", slot: b.slot || "", slot_label: b.slot_label || "",
       otp_verified: C.OTP_ENABLED ? false : null, attr: attr
     };
@@ -1396,5 +1396,13 @@ window.RP_CONFIG = Object.assign({
       }, 400);
     });
   }
-  function send(body, fail) { return testSend(body, fail); }
+  function send(body, fail) {
+    if (TEST || !window.RP_LEAD_URL) return testSend(body, fail);
+    /* LIVE: one POST per step to the n8n hook "SVAM Roots landing leads" (Sheet + alert). Same event_id links step 1 and step 2. */
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, 15000) : 0;
+    return fetch(window.RP_LEAD_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl ? ctl.signal : undefined, keepalive: true })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { clearTimeout(t); if (!j || !j.ok) throw new Error((j && j.error) || "save failed"); return j; },
+            function (e) { clearTimeout(t); throw e; });
+  }
 })();

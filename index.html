@@ -24,7 +24,8 @@ window.RP_CONFIG = {"PRICE_LINE":"from ₹4.5 Cr","WORK_DAYS":230,"COMMUTE_MODE"
 /* TEST MODE build. Tracking (GTM, Meta pixel, Google Ads, Clarity) stays off: flip TRACKING_ENABLED only on the live build with real IDs. */
 window.TRACKING_ENABLED = false;
 window.RP_TRACK = {"leadVia":"pixel","gtm":"","pixel":"","clarity":"","googleAds":"","googleAdsLeadLabel":"","googleAdsBookedLabel":""};
-window.RP_TEST_MODE = true; /* forms never leave the browser: see rp/rp.js, "forms" */
+window.RP_TEST_MODE = false; /* LIVE forms: each step POSTs to the SVAM Roots leads hook (n8n), see rp/rp.js send() */
+window.RP_LEAD_URL = "https://n8n.srv1182246.hstgr.cloud/webhook/svam-roots-leads-f858e525bb3d"; window.RP_SITE = "cxo";
 if (window.TRACKING_ENABLED) { var t = document.createElement("script"); t.src = "/rp/track.js"; document.head.appendChild(t); }
 /* the reveals hide things only when they will play: not with reduced motion; rp.js removes this if GSAP did not load */
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("rp-anim"); setTimeout(function () { if (!window.__rpReady) document.documentElement.classList.remove("rp-anim"); }, 4000); }
@@ -213,7 +214,7 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { document.document
     <h2 class="r-h2" id="rpIT1h">Your next home deserves a closer look.</h2>
     <p class="r-body rp-intro">Share your details and schedule a private villa walkthrough at your convenience.</p>
   </header>
-  <section class="rp-bd rp-enquiry" id="rp-visit" aria-labelledby="rpIT1h">
+<section class="rp-bd rp-enquiry" id="rp-visit" aria-labelledby="rpIT1h">
     <div class="rp-visit-in rp-inline" id="rpVisitBox" data-lenis-prevent data-rv></div>
   </section>
   </div>
@@ -237,6 +238,6 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { document.document
 <script src="/vendor/lenis.min.js"></script>
 <script src="/rp/places.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer></script>
-<script src="/rp/rp.js?v=31"></script><script src="/rp/desk.js?v=5"></script><script src="/rp/construction.js?v=2" defer></script>
+<script src="/rp/rp.js?v=141"></script><script src="/rp/desk.js?v=5"></script><script src="/rp/construction.js?v=2" defer></script>
 <script src="/rp/cards-ab.js?v=10" defer></script><script src="/rp/about-ab.js?v=5" defer></script></body>
 </html>
