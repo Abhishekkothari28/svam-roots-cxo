@@ -1538,3 +1538,28 @@ html.rp-phone #construction .cu-it[aria-current] .cu-th::after { font-size: 9px;
 html.rp-phone #construction .cu-len { right: 3px; bottom: 3px; font-size: 10px; }
 @media (max-height: 700px) { html.rp-phone #construction .cu-count { display: none; } html.rp-phone #construction .cu-side { margin-top: 10px; } }
 /* ===== PHONE CONSTRUCTION UPDATES END ===== */
+
+/* Site visit: full-bleed render with a glass card (Abhi, 9 Dec 2026) */
+#rp-steps.rp-steps-glass { position: relative; overflow: hidden; isolation: isolate; background: #2b2622; }
+#rp-steps.rp-steps-glass .rp-vs-bg { position: absolute; inset: 0; margin: 0; z-index: -1; }
+#rp-steps.rp-steps-glass .rp-vs-bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; display: block; }
+#rp-steps.rp-steps-glass .rp-vs-bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(24,19,15,.62) 0%, rgba(24,19,15,.22) 38%, rgba(24,19,15,.30) 70%, rgba(24,19,15,.55) 100%); }
+#rp-steps.rp-steps-glass .rp-wrap { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#rp-steps.rp-steps-glass .rp-hd { text-align: center; }
+#rp-steps.rp-steps-glass .r-kick, #rp-steps.rp-steps-glass .r-kick span, #rp-steps.rp-steps-glass .r-h2, #rp-steps.rp-steps-glass .r-h2 .rp-ln { color: #fff; }
+#rp-steps.rp-steps-glass .r-h2 { text-shadow: 0 2px 22px rgba(0,0,0,.35); }
+#rp-steps.rp-steps-glass .rp-bd { display: flex; justify-content: center; align-items: center; width: 100%; }
+#rp-steps .rp-glass { width: min(640px, 100%); margin: 0 auto; padding: clamp(24px, 3vw, 40px); border-radius: 28px;
+  background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
+  border: 1px solid rgba(255,255,255,.34); box-shadow: 0 24px 64px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.4);
+  display: flex; flex-direction: column; align-items: center; gap: 28px; }
+#rp-steps .rp-glass .rp-vsteps { width: 100%; text-align: left; }
+#rp-steps .rp-glass .rp-vsteps li { border-top-color: rgba(255,255,255,.26); }
+#rp-steps .rp-glass .rp-vsteps li:first-child { border-top: 0; padding-top: 0; }
+#rp-steps .rp-glass .r-body { color: #fff; }
+#rp-steps .rp-glass .rp-vs-n { border-color: rgba(255,255,255,.6); color: #fff; }
+#rp-steps .rp-glass-cta { display: flex; justify-content: center; width: 100%; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { #rp-steps .rp-glass { background: rgba(40,33,28,.55); } }
+html.rp-phone #rp-steps .rp-glass { padding: 22px 18px; border-radius: 22px; gap: 20px; }
+html.rp-phone #rp-steps .rp-glass .rp-glass-cta .rp-btn { width: 100%; }
+html.rp-phone #rp-steps.rp-steps-glass .rp-bd { flex: 1 1 auto; }
