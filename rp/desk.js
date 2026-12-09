@@ -162,8 +162,8 @@
     left.appendChild(h2);
     left.insertAdjacentHTML('beforeend',
       '<p class="r-body s2-sub">Walk through the model villa, <span class="rp-nw">floor by floor,</span> with a welcome kit.</p>' +
-      '<figure class="s2-pic"><img src="/img/mv_06-800.webp" srcset="/img/mv_06-800.webp 800w, /img/mv_06-1200.webp 1200w" sizes="560px" width="1200" height="800" alt="The ground floor of the model villa" loading="lazy" decoding="async"></figure>' +
-      '<ul class="s2-pts"><li>' + svg('home') + '<span>The model villa is built</span></li><li>' + svg('stairs') + '<span>Floor by floor</span></li><li>' + svg('clock') + '<span>No long presentations</span></li></ul>');
+      '<figure class="s2-pic"><img src="/img/s/lift-hug-800.webp" srcset="/img/s/lift-hug-800.webp 800w, /img/s/lift-hug-1200.webp 1200w" sizes="560px" width="1200" height="800" alt="A father stepping out of the private lift as his son runs to meet him, artist’s impression" loading="lazy" decoding="async"></figure>' +
+      '<ul class="s2-pts"><li>' + svg('home') + '<span>The model villa is built</span></li><li>' + svg('stairs') + '<span>Floor by floor</span></li><li>' + svg('clock') + '<span>Evenings and weekends</span></li></ul>');
     var card = document.createElement('div'); card.className = 's2-card';
     [].slice.call(st.children).forEach(function (el) { if (el !== back) card.appendChild(el); });
     st.appendChild(left); st.appendChild(card); st.classList.add('s2-cols');
