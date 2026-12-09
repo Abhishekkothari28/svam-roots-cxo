@@ -1506,9 +1506,6 @@ html:not(.rp-phone) #about .rp-ab-cards { margin-top: clamp(48px, 8.4svh, 84px);
 html:not(.rp-phone) #about .rp-ab-cta { margin-top: clamp(48px, 9svh, 96px); }
 html:not(.rp-phone) #about .rp-bd { padding-top: clamp(16px, 3.4svh, 40px); }
 /* site visit section: faded and grey until the mouse is on (or keyboard focus is in) its Book button (Abhi, 4 Dec) */
-html:not(.rp-phone) #rp-steps .rp-wrap { filter: grayscale(1); opacity: .42; transition: filter .45s ease, opacity .45s ease; }
-html:not(.rp-phone) #rp-steps:has(.rp-btn:hover, .rp-btn:focus-visible) .rp-wrap { filter: none; opacity: 1; }
-@media (prefers-reduced-motion: reduce) { html:not(.rp-phone) #rp-steps .rp-wrap { transition: none; } }
 /* ===== DESKTOP PASS 4 END ===== */
 
 /* ===== DESKTOP CONSTRUCTION UPDATES (5 Dec 2026) START: desktop only ===== */
